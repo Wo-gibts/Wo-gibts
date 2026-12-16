@@ -118,6 +118,8 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
  #main{grid-template-columns:1fr}
  #side{position:absolute;left:0;right:0;bottom:0;max-height:72%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;z-index:500;transform:translateY(105%);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
  #side.open{transform:none}
+ #side.full{max-height:100%;border-radius:0}
+ #side{transition:transform .25s,max-height .25s}
  #grab{display:flex;position:sticky;top:0;z-index:2;background:var(--panel);height:36px;align-items:center;justify-content:center;touch-action:none;cursor:grab}
  #grab .bar{width:48px;height:5px;border-radius:9px;background:#cfc6b2}
  #sheetX{position:absolute;right:8px;top:2px;width:40px;height:34px;border:0;background:none;font-size:20px;color:var(--mute)}
@@ -237,36 +239,41 @@ const base=new Vec({updateWhenZooming:false,keepBuffer:3}).addTo(map);
 const ring=GEO.dr[0];
 L.polygon([[[b[1]-3,b[0]-4],[b[1]-3,b[2]+4],[b[3]+3,b[2]+4],[b[3]+3,b[0]-4]],ll(ring)],{className:'mask',stroke:false,fillOpacity:1,interactive:false}).addTo(map);
 const dr=L.polygon(ll(ring),{className:'drline',weight:3,fill:false,interactive:false}).addTo(map);
-GEO.nb.forEach(n=>L.marker(n.c,{icon:L.divIcon({className:'',html:`<span class="lbl nb">${esc(n.n)}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map));
 const repaint=()=>base.redraw();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
 new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let PLACES=[],ORTE=[];
 const RK=['big','v','h','d'];
-let LBL=[];
-function addLabels(P){PLACES=P;LBL=P.map(([n0,r,la,lo,inD])=>{const n=n0.replace(/ in Bayern$| \(Schwaben\)$| an der Donau$| \(Donau\)$/,'');const m=L.marker([la,lo],{icon:L.divIcon({className:'',html:`<span class="lbl ${RK[r]}">${esc(n)}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-1000+(3-r)}).addTo(map);return {m,n,r,inD,la,lo}});
+/* Ortsnamen werden auf eine eigene Zeichenfläche gemalt: schwarze Schrift mit weißem Rand.
+   So können Dunkelmodus-Funktionen von Handy-Browsern die Schrift nicht umfärben. */
+let LBL=[];const NB=GEO.nb.map(n=>({n:n.n,r:-1,la:n.c[0],lo:n.c[1]}));
+map.createPane('labels');const lp=map.getPane('labels');lp.style.zIndex=450;lp.style.pointerEvents='none';
+const lc=document.createElement('canvas');lc.style.position='absolute';lp.appendChild(lc);
+function addLabels(P){PLACES=P;LBL=P.map(([n0,r,la,lo,inD])=>({n:n0.replace(/ in Bayern$| \(Schwaben\)$| an der Donau$| \(Donau\)$/,''),r,inD,la,lo}));
  LBL.sort((a,b)=>a.r-b.r||b.inD-a.inD);
  ORTE=[...new Set(P.filter(p=>p[4]&&p[1]<=2).map(p=>p[0]))].sort((a,b)=>a.localeCompare(b,'de'));const dl=$('#orte');if(dl)dl.innerHTML=ORTE.map(o=>`<option value="${esc(o)}">`).join('');declutter()}
-/* Ortsnamen aufräumen: je nach Zoom nur wichtige Orte, keine Überlappungen, nichts unter Pins */
 const MINLZ=[[9,10.5],[11.5,13],[14,15],[16,17]]; // [im Landkreis, außerhalb] je Rang: Stadt, Dorf, Weiler, Einzelhof
-let dcq=0;function declutter(){if(dcq)return;dcq=requestAnimationFrame(()=>{dcq=0;const z=map.getZoom(),bd=map.getBounds().pad(.1),boxes=[];
+const FONT=r=>r===0?'700 15px "Barlow Condensed",Barlow,sans-serif':r===1?'600 13px Barlow,sans-serif':r===2?'500 12px Barlow,sans-serif':r===3?'400 11px Barlow,sans-serif':'italic 500 12px Barlow,sans-serif';
+let dcq=0;function declutter(){if(dcq)return;dcq=requestAnimationFrame(()=>{dcq=0;const z=map.getZoom(),sz=map.getSize(),dpr=Math.min(2,devicePixelRatio||1),boxes=[];
+ L.DomUtil.setPosition(lc,map.containerPointToLayerPoint([0,0]));lc.width=sz.x*dpr;lc.height=sz.y*dpr;lc.style.width=sz.x+'px';lc.style.height=sz.y+'px';lc.style.visibility='';
+ const ctx=lc.getContext('2d');ctx.scale(dpr,dpr);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  const placed=[];for(const id of Object.keys(markers).sort()){const mk=markers[id],el=mk.getElement(),pt=map.latLngToContainerPoint(mk.getLatLng());
   /* Pins an fast gleicher Stelle nebeneinander auffächern, damit keiner verdeckt ist */
   let dx=0;const near=placed.filter(q=>Math.abs(q.x-pt.x)<30&&Math.abs(q.y-pt.y)<30);if(near.length){const n=near.length;dx=(n%2?1:-1)*Math.ceil(n/2)*30}
   if(el){if(el.dataset.ml===undefined)el.dataset.ml=el.style.marginLeft;el.style.marginLeft=dx?(parseFloat(el.dataset.ml||0)+dx)+'px':el.dataset.ml}placed.push({x:pt.x,y:pt.y});
   boxes.push([pt.x+dx-15,pt.y-38,pt.x+dx+15,pt.y])}
  const np=boxes.length,ov=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],hit=(b,town)=>boxes.some((o,i)=>(!town||i>=np)&&ov(b,o));
- for(const l of LBL){const el=l.m.getElement()?.firstChild;if(!el)continue;let show=z>=MINLZ[l.r][l.inD?0:1]&&bd.contains([l.la,l.lo]);
-  let off=[0,0];
-  if(show){const pt=map.latLngToContainerPoint([l.la,l.lo]),fs=l.r===0?15:l.r===1?13:12,w=l.n.length*fs*.55+8,h=fs+6;
-   /* Wenn ein Pin im Weg ist: Namen daneben, darunter oder darüber setzen statt ausblenden */
-   const cands=[[0,0],[0,h/2+6],[w/2+19,-19],[-w/2-19,-19],[0,-38-h/2-4],[w/2+19,0],[-w/2-19,0],[0,h+10]];
-   const box=([dx,dy])=>[pt.x+dx-w/2,pt.y+dy-h/2,pt.x+dx+w/2,pt.y+dy+h/2];
-   const c=cands.find(o=>!hit(box(o),false));
-   if(c){off=c;boxes.push(box(c))}else if(l.r===0&&!hit(box([0,0]),true)){boxes.push(box([0,0]))}else show=false}
-  el.style.transform=`translate(calc(-50% + ${off[0]}px),calc(-50% + ${off[1]}px))`;
-  el.classList.toggle('off',!show)}})}
-map.on('zoomend moveend',declutter);
-const zcls=()=>{$('#map').classList.toggle('ge11',map.getZoom()>=11)};map.on('zoomend',zcls);zcls();
+ const draw=(l,x,y)=>{ctx.font=FONT(l.r);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.strokeText(l.n,x,y);ctx.fillStyle=l.r<0?'#6b6458':l.r===3?'#4a5249':'#1d2a22';ctx.fillText(l.n,x,y)};
+ const list=z<11?NB.concat(LBL):LBL;
+ for(const l of list){if(l.r>=0&&z<MINLZ[l.r][l.inD?0:1])continue;const pt=map.latLngToContainerPoint([l.la,l.lo]);if(pt.x<-80||pt.y<-30||pt.x>sz.x+80||pt.y>sz.y+30)continue;
+  ctx.font=FONT(l.r);const fs=l.r===0?15:l.r===1?13:12,w=ctx.measureText(l.n).width+8,h=fs+6;
+  if(l.r<0){draw(l,pt.x,pt.y);continue}
+  /* Wenn ein Pin im Weg ist: Namen daneben, darunter oder darüber setzen statt ausblenden */
+  const cands=[[0,0],[0,h/2+6],[w/2+19,-19],[-w/2-19,-19],[0,-38-h/2-4],[w/2+19,0],[-w/2-19,0],[0,h+10]];
+  const box=([dx,dy])=>[pt.x+dx-w/2,pt.y+dy-h/2,pt.x+dx+w/2,pt.y+dy+h/2];
+  let c=cands.find(o=>!hit(box(o),false));if(!c&&l.r===0&&!hit(box([0,0]),true))c=[0,0];
+  if(c){boxes.push(box(c));draw(l,pt.x+c[0],pt.y+c[1])}}})}
+map.on('zoomend moveend resize',declutter);map.on('zoomstart',()=>{lc.style.visibility='hidden'});
+if(document.fonts)document.fonts.ready.then(declutter);
 (async()=>{const st=$('#mapload');try{const r=await fetch('map.json');const rd=r.body.getReader();const ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;st.textContent=`Karte lädt … ${(n/1048576).toFixed(1)} MB`}
  const d=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));buildIndex(d.L);addLabels(d.P);base.redraw();st.remove()}catch(e){st.textContent='Straßenkarte konnte nicht geladen werden.'}})();
 
@@ -301,13 +308,17 @@ const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filt
 
 /* ---- Darstellung ---- */
 const side=$('#side'),sc=$('#sidec');
-const openSide=o=>{side.classList.toggle('open',o);side.style.transform=''};
-/* Blatt nach unten wischen zum Schließen */
+const openSide=o=>{side.classList.toggle('open',o);if(!o)side.classList.remove('full');side.style.transform=''};
+/* Blatt am Griff nach oben ziehen = groß, nach unten wischen = klein bzw. schließen */
 {let y0=null,dy=0,t0=0,fromGrab=false;
  side.addEventListener('touchstart',e=>{if(!mob())return;fromGrab=!!e.target.closest('#grab');if(!fromGrab&&side.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
- side.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||(!fromGrab&&side.scrollTop>0)){if(!fromGrab)y0=null;side.style.transform='';return}
+ side.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<0&&fromGrab){e.preventDefault();return}if(dy<=0||(!fromGrab&&side.scrollTop>0)){if(!fromGrab)y0=null;side.style.transform='';return}
   e.preventDefault();side.style.transition='none';side.style.transform=`translateY(${dy}px)`},{passive:false});
- side.addEventListener('touchend',()=>{if(y0===null)return;side.style.transition='';const fast=dy>40&&Date.now()-t0<250;if(dy>90||fast){if(picking)return;openSide(false)}else side.style.transform='';y0=null;dy=0})}
+ side.addEventListener('touchend',()=>{if(y0===null)return;side.style.transition='';const fast=dy>40&&Date.now()-t0<250;
+  if(fromGrab&&dy<-40){side.classList.add('full');side.style.transform=''}
+  else if(fromGrab&&Math.abs(dy)<6&&Date.now()-t0<300){side.classList.toggle('full');side.style.transform=''}
+  else if(dy>90||fast){if(picking){side.style.transform='';}else if(side.classList.contains('full')){side.classList.remove('full');side.style.transform=''}else openSide(false)}
+  else side.style.transform='';y0=null;dy=0})}
 $('#sheetX').onclick=()=>openSide(false);
 function syncMarkers(){setTimeout(declutter,0);const vis=new Set(visible().map(p=>p.id));
  for(const id in markers){if(!places.find(p=>p.id===id)||!vis.has(id)){markers[id].remove();delete markers[id]}}
