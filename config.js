@@ -3,6 +3,6 @@
    Der "anon public" Schlüssel ist öffentlich gedacht und darf hier stehen.
    Solange die Felder leer sind, läuft die App im Demo-Modus mit orte.json. */
 window.APP_CONFIG = {
-  supabaseUrl: "https://trcxccbqtucnszkipfbr.supabase.co/rest/v1/",      // z. B. "https://abcdefgh.supabase.co"
+  supabaseUrl: "https://trcxccbqtucnszkipfbr.supabase.co",      // z. B. "https://abcdefgh.supabase.co"
   supabaseAnonKey: "sb_publishable_BZSKwztMG8Sj3QLpKj0m5A_oSXb8ugy"   // langer Schlüssel, beginnt meist mit "eyJ…" oder "sb_publishable_…"
 };
