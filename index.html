@@ -249,10 +249,21 @@ function addLabels(P){PLACES=P;LBL=P.map(([n0,r,la,lo,inD])=>{const n=n0.replace
 /* Ortsnamen aufräumen: je nach Zoom nur wichtige Orte, keine Überlappungen, nichts unter Pins */
 const MINLZ=[[9,10.5],[11.5,13],[14,15],[16,17]]; // [im Landkreis, außerhalb] je Rang: Stadt, Dorf, Weiler, Einzelhof
 let dcq=0;function declutter(){if(dcq)return;dcq=requestAnimationFrame(()=>{dcq=0;const z=map.getZoom(),bd=map.getBounds().pad(.1),boxes=[];
- for(const id in markers){const mk=markers[id],pt=map.latLngToContainerPoint(mk.getLatLng());boxes.push([pt.x-15,pt.y-38,pt.x+15,pt.y])}
+ const placed=[];for(const id of Object.keys(markers).sort()){const mk=markers[id],el=mk.getElement(),pt=map.latLngToContainerPoint(mk.getLatLng());
+  /* Pins an fast gleicher Stelle nebeneinander auffächern, damit keiner verdeckt ist */
+  let dx=0;const near=placed.filter(q=>Math.abs(q.x-pt.x)<30&&Math.abs(q.y-pt.y)<30);if(near.length){const n=near.length;dx=(n%2?1:-1)*Math.ceil(n/2)*30}
+  if(el){if(el.dataset.ml===undefined)el.dataset.ml=el.style.marginLeft;el.style.marginLeft=dx?(parseFloat(el.dataset.ml||0)+dx)+'px':el.dataset.ml}placed.push({x:pt.x,y:pt.y});
+  boxes.push([pt.x+dx-15,pt.y-38,pt.x+dx+15,pt.y])}
  const np=boxes.length,ov=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],hit=(b,town)=>boxes.some((o,i)=>(!town||i>=np)&&ov(b,o));
  for(const l of LBL){const el=l.m.getElement()?.firstChild;if(!el)continue;let show=z>=MINLZ[l.r][l.inD?0:1]&&bd.contains([l.la,l.lo]);
-  if(show){const pt=map.latLngToContainerPoint([l.la,l.lo]),fs=l.r===0?15:l.r===1?13:12,w=l.n.length*fs*.55+8,h=fs+6,b=[pt.x-w/2,pt.y-h/2,pt.x+w/2,pt.y+h/2];if(hit(b,l.r===0))show=false;else boxes.push(b)}
+  let off=[0,0];
+  if(show){const pt=map.latLngToContainerPoint([l.la,l.lo]),fs=l.r===0?15:l.r===1?13:12,w=l.n.length*fs*.55+8,h=fs+6;
+   /* Wenn ein Pin im Weg ist: Namen daneben, darunter oder darüber setzen statt ausblenden */
+   const cands=[[0,0],[0,h/2+6],[w/2+19,-19],[-w/2-19,-19],[0,-38-h/2-4],[w/2+19,0],[-w/2-19,0],[0,h+10]];
+   const box=([dx,dy])=>[pt.x+dx-w/2,pt.y+dy-h/2,pt.x+dx+w/2,pt.y+dy+h/2];
+   const c=cands.find(o=>!hit(box(o),false));
+   if(c){off=c;boxes.push(box(c))}else if(l.r===0&&!hit(box([0,0]),true)){boxes.push(box([0,0]))}else show=false}
+  el.style.transform=`translate(calc(-50% + ${off[0]}px),calc(-50% + ${off[1]}px))`;
   el.classList.toggle('off',!show)}})}
 map.on('zoomend moveend',declutter);
 const zcls=()=>{$('#map').classList.toggle('ge11',map.getZoom()>=11)};map.on('zoomend',zcls);zcls();
