@@ -1,5 +1,5 @@
 /* Service Worker: hält die App und die Karte offline verfügbar. Bei Änderungen VERSION erhöhen. */
-const VERSION='rdr-v8';
+const VERSION='rdr-v9';
 const CORE=['./','index.html','config.js','geo.js','map.json','orte.json','manifest.webmanifest','lib/leaflet.js','lib/leaflet.css','lib/supabase.js','lib/qrcode.js','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
