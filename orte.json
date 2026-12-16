@@ -5,12 +5,26 @@
 "name": "Dorfladen Amerdingen",
 "ort": "Amerdingen",
 "adresse": "Schulstraße 12, 86735 Amerdingen",
-"angebot": "Fleisch und Wurst, Backwaren, Obst und Gemüse, Trockensortiment, Eier, Getränke, Schreibwaren\nRegional: Spargel, Kartoffeln, Mehl, Nudeln",
-"zeiten": "Mo–Fr 6:45–13:00 Uhr\nFr zusätzlich 16:00–18:00 Uhr\nSa 6:45–12:00 Uhr",
+"angebot": "Fleisch und Wurst, Backwaren, Obst und Gemüse, Trockensortiment, Eier, Getränke, Schreibwaren\r\nRegional: Spargel, Kartoffeln, Mehl, Nudeln",
+"zeiten": "Mo–Fr 6:45–13:00 Uhr\r\nFr zusätzlich 16:00–18:00 Uhr\r\nSa 6:45–12:00 Uhr",
 "bezahlung": "",
-"hinweis": "Tel. 09089 / 920495 · dorfladen-amerdingen.jimdofree.com\nKostenloser Bus-Transfer für Bürger der umliegenden Gemeinden",
+"hinweis": "Tel. 09089 / 920495 · dorfladen-amerdingen.jimdofree.com\r\nKostenloser Bus-Transfer für Bürger der umliegenden Gemeinden",
 "lat": 48.727151,
-"lng": 10.489014
+"lng": 10.489014,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"fleisch",
+"brot",
+"nudeln",
+"kartoffeln",
+"gemuese",
+"mehl",
+"getraenke",
+"bedarf"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-daiting",
@@ -18,12 +32,25 @@
 "name": "Dorfladen Daiting",
 "ort": "Daiting",
 "adresse": "Natterholzer Straße 6, 86653 Daiting",
-"angebot": "Frische Lebensmittel aus der Region, kleines Dorfladen-Bistro\nRegional: Eier, Mehl, Nudeln, Kartoffeln, Honig, Wurst, Spirituosen, Säfte\nLiefer- und Partyservice",
-"zeiten": "Mo 6:30–10:00 und 16:00–18:00 Uhr\nDi 6:30–11:00 und 16:00–18:00 Uhr\nMi 6:30–12:00 Uhr\nDo 6:30–10:00 und 16:00–18:00 Uhr\nFr 6:30–12:00 und 16:00–18:00 Uhr\nSa 7:00–12:00 Uhr",
+"angebot": "Frische Lebensmittel aus der Region, kleines Dorfladen-Bistro\r\nRegional: Eier, Mehl, Nudeln, Kartoffeln, Honig, Wurst, Spirituosen, Säfte\r\nLiefer- und Partyservice",
+"zeiten": "Mo 6:30–10:00 und 16:00–18:00 Uhr\r\nDi 6:30–11:00 und 16:00–18:00 Uhr\r\nMi 6:30–12:00 Uhr\r\nDo 6:30–10:00 und 16:00–18:00 Uhr\r\nFr 6:30–12:00 und 16:00–18:00 Uhr\r\nSa 7:00–12:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 09091 / 509133",
 "lat": 48.792058,
-"lng": 10.904469
+"lng": 10.904469,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"fleisch",
+"nudeln",
+"kartoffeln",
+"honig",
+"mehl",
+"getraenke",
+"alkohol"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-donauwoerth",
@@ -31,12 +58,23 @@
 "name": "Stadtladen Donauwörth",
 "ort": "Donauwörth",
 "adresse": "Reichsstraße 8, 86609 Donauwörth",
-"angebot": "Lebensmittel, auch Bio und Regionales von Landwirten aus der Umgebung\nBackwaren, Wurst, Käsetheke, Getränke, Dinge des täglichen Bedarfs\nBistro/Café mit wechselndem Mittagstisch\nGutscheine, Geschenkkörbe",
-"zeiten": "Mo–Fr 8:00–18:30 Uhr\nSa 8:00–16:00 Uhr",
+"angebot": "Lebensmittel, auch Bio und Regionales von Landwirten aus der Umgebung\r\nBackwaren, Wurst, Käsetheke, Getränke, Dinge des täglichen Bedarfs\r\nBistro/Café mit wechselndem Mittagstisch\r\nGutscheine, Geschenkkörbe",
+"zeiten": "Mo–Fr 8:00–18:30 Uhr\r\nSa 8:00–16:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 0906 5801 · www.stadtladen-don.de",
 "lat": 48.718366,
-"lng": 10.78045
+"lng": 10.78045,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"kaese",
+"fleisch",
+"brot",
+"getraenke",
+"bedarf",
+"geschenke"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-ebermergen",
@@ -44,12 +82,22 @@
 "name": "Dorflädle Ebermergen",
 "ort": "Ebermergen",
 "adresse": "Angelgasse 1, 86655 Harburg-Ebermergen",
-"angebot": "EDEKA-Grundsortiment, viele regionale Spezialitäten\nBackwaren und belegte Semmeln, heiße Theke, kalte Getränke\nGroße Auswahl an Geschenkkörben",
-"zeiten": "Mo, Mi, Fr 6:30–12:30 und 16:30–18:00 Uhr\nDi, Do 6:30–12:30 Uhr\nSa 6:30–12:00 Uhr",
+"angebot": "EDEKA-Grundsortiment, viele regionale Spezialitäten\r\nBackwaren und belegte Semmeln, heiße Theke, kalte Getränke\r\nGroße Auswahl an Geschenkkörben",
+"zeiten": "Mo, Mi, Fr 6:30–12:30 und 16:30–18:00 Uhr\r\nDi, Do 6:30–12:30 Uhr\r\nSa 6:30–12:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 09080 / 7493815 · www.dorflaedle-ebermergen.de",
 "lat": 48.754386,
-"lng": 10.713655
+"lng": 10.713655,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"brot",
+"fertig",
+"getraenke",
+"bedarf",
+"geschenke"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-fuenfstetten",
@@ -57,12 +105,23 @@
 "name": "Dorfladen Fünfstetten",
 "ort": "Fünfstetten",
 "adresse": "Indorf 15, 86681 Fünfstetten",
-"angebot": "Regionale Produkte: Brot und Backwaren, Fleisch und Wurst, Käse, Kartoffeln\nKleines Café, heiße Theke, Geschenkkörbe\nPoststelle, Lieferservice",
-"zeiten": "Mo–Fr 6:30–13:00 Uhr\nMo, Mi, Fr zusätzlich 15:00–18:00 Uhr\nSa 7:00–12:00 Uhr",
+"angebot": "Regionale Produkte: Brot und Backwaren, Fleisch und Wurst, Käse, Kartoffeln\r\nKleines Café, heiße Theke, Geschenkkörbe\r\nPoststelle, Lieferservice",
+"zeiten": "Mo–Fr 6:30–13:00 Uhr\r\nMo, Mi, Fr zusätzlich 15:00–18:00 Uhr\r\nSa 7:00–12:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 09091 / 4259976 · www.dorfladen-fuenfstetten.de",
 "lat": 48.832829,
-"lng": 10.767055
+"lng": 10.767055,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"kaese",
+"fleisch",
+"brot",
+"kartoffeln",
+"fertig",
+"geschenke"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-huisheim",
@@ -70,12 +129,30 @@
 "name": "Dorfladen Huisheim",
 "ort": "Huisheim",
 "adresse": "Am Lettenbuck 1, 86685 Huisheim",
-"angebot": "Breites Sortiment, auch Bio und Regionales: Brot, Mehl, Fleisch und Wurst, Nudeln, Käse, Wein, Eier, frisches Obst und Gemüse, Öle, Säfte, Kaffee, Honig, Kartoffeln, Eis\nCafé & Treffpunkt beim Bäck\nPoststelle, Lieferservice, Geschenkkörbe und Gutscheine",
-"zeiten": "Mo–Fr 6:30–12:30 Uhr\nDo zusätzlich 15:00–17:30 Uhr\nSa 6:30–12:00 Uhr",
+"angebot": "Breites Sortiment, auch Bio und Regionales: Brot, Mehl, Fleisch und Wurst, Nudeln, Käse, Wein, Eier, frisches Obst und Gemüse, Öle, Säfte, Kaffee, Honig, Kartoffeln, Eis\r\nCafé & Treffpunkt beim Bäck\r\nPoststelle, Lieferservice, Geschenkkörbe und Gutscheine",
+"zeiten": "Mo–Fr 6:30–12:30 Uhr\r\nDo zusätzlich 15:00–17:30 Uhr\r\nSa 6:30–12:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 09080 / 9203016 · www.dorfladen-huisheim.de",
 "lat": 48.822737,
-"lng": 10.705191
+"lng": 10.705191,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"kaese",
+"fleisch",
+"brot",
+"nudeln",
+"kartoffeln",
+"gemuese",
+"honig",
+"mehl",
+"getraenke",
+"alkohol",
+"eis",
+"geschenke"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-megesheim",
@@ -83,12 +160,24 @@
 "name": "Dorfladen Megesheim",
 "ort": "Megesheim",
 "adresse": "Bugstraße 10, 86750 Megesheim",
-"angebot": "Metzger- und Bäckertheke, Schulartikel\nRegional: Kartoffeln, Honig, Mehl, Eier\nPoststelle",
-"zeiten": "Mo, Mi, Fr 7:00–12:15 und 15:30–18:00 Uhr\nDi, Do 7:00–12:15 Uhr\nSa 7:00–12:00 Uhr",
+"angebot": "Metzger- und Bäckertheke, Schulartikel\r\nRegional: Kartoffeln, Honig, Mehl, Eier\r\nPoststelle",
+"zeiten": "Mo, Mi, Fr 7:00–12:15 und 15:30–18:00 Uhr\r\nDi, Do 7:00–12:15 Uhr\r\nSa 7:00–12:00 Uhr",
 "bezahlung": "",
-"hinweis": "Tel. 09082 / 921196\nSeit Mai 2025 erster Hybrid-Dorfladen im Landkreis",
+"hinweis": "Tel. 09082 / 921196\r\nSeit Mai 2025 erster Hybrid-Dorfladen im Landkreis",
 "lat": 48.937777,
-"lng": 10.650119
+"lng": 10.650119,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"fleisch",
+"brot",
+"kartoffeln",
+"honig",
+"mehl",
+"bedarf"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-oberndorf",
@@ -96,12 +185,23 @@
 "name": "Dorfladen Oberndorf",
 "ort": "Oberndorf am Lech",
 "adresse": "Eggelstetter Straße 12, 86698 Oberndorf am Lech",
-"angebot": "Täglich Café mit Frühstück, heiße Theke\nBackwaren (auch Bio), Fleisch und Wurst, Käsetheke\nNachfüllstation für Wasch- und Putzmittel\nPoststelle, Geschenkservice und Gutscheine",
-"zeiten": "Mo, Di 7:00–18:30 Uhr\nMi 7:00–14:00 Uhr\nDo, Fr 7:00–18:30 Uhr\nSa 6:30–13:00 Uhr",
+"angebot": "Täglich Café mit Frühstück, heiße Theke\r\nBackwaren (auch Bio), Fleisch und Wurst, Käsetheke\r\nNachfüllstation für Wasch- und Putzmittel\r\nPoststelle, Geschenkservice und Gutscheine",
+"zeiten": "Mo, Di 7:00–18:30 Uhr\r\nMi 7:00–14:00 Uhr\r\nDo, Fr 7:00–18:30 Uhr\r\nSa 6:30–13:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 09090 / 962457-0 · www.dorfladen-oberndorf.de",
 "lat": 48.67244,
-"lng": 10.862809
+"lng": 10.862809,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"kaese",
+"fleisch",
+"brot",
+"fertig",
+"hygiene",
+"geschenke"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-roegling",
@@ -109,12 +209,25 @@
 "name": "Dorfladen Rögling",
 "ort": "Rögling",
 "adresse": "Bgm.-Böswald-Straße 12, 86703 Rögling",
-"angebot": "Grundversorgung mit Lebensmitteln\nRegional: Eier, Geflügel, Wurst, Kartoffeln, Honig, Nudeln, Backwaren, saisonal Wild und fränkische Spirituosen\nBestellservice per WhatsApp",
-"zeiten": "Mo, Di 6:30–12:00 Uhr\nMi, Do, Fr 6:00–12:00 und 15:30–18:00 Uhr\nSa 6:30–12:00 Uhr",
+"angebot": "Grundversorgung mit Lebensmitteln\r\nRegional: Eier, Geflügel, Wurst, Kartoffeln, Honig, Nudeln, Backwaren, saisonal Wild und fränkische Spirituosen\r\nBestellservice per WhatsApp",
+"zeiten": "Mo, Di 6:30–12:00 Uhr\r\nMi, Do, Fr 6:00–12:00 und 15:30–18:00 Uhr\r\nSa 6:30–12:00 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. und WhatsApp 09094 / 9210183",
 "lat": 48.84762,
-"lng": 10.946644
+"lng": 10.946644,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"fleisch",
+"brot",
+"nudeln",
+"kartoffeln",
+"honig",
+"alkohol",
+"bedarf"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dl-tagmersheim",
@@ -122,12 +235,26 @@
 "name": "Dorfladen Tagmersheim",
 "ort": "Tagmersheim",
 "adresse": "Ernst-Graf-von-Moy-Platz 5, 86704 Tagmersheim",
-"angebot": "Obst und Gemüse, Backwaren, Wurst und Fleisch (Theke und SB), Molkereiprodukte, Tiefkühlware, Trockensortiment, Getränke, Drogerieartikel, Schreib- und Tabakwaren\nCoffee to go",
-"zeiten": "Mo, Di, Do, Fr 7:00–13:00 und 16:00–18:00 Uhr\nMi 7:00–13:00 Uhr\nSa 7:00–12:00 Uhr",
+"angebot": "Obst und Gemüse, Backwaren, Wurst und Fleisch (Theke und SB), Molkereiprodukte, Tiefkühlware, Trockensortiment, Getränke, Drogerieartikel, Schreib- und Tabakwaren\r\nCoffee to go",
+"zeiten": "Mo, Di, Do, Fr 7:00–13:00 und 16:00–18:00 Uhr\r\nMi 7:00–13:00 Uhr\r\nSa 7:00–12:00 Uhr",
 "bezahlung": "EC-Karte, Bargeldabhebung möglich",
 "hinweis": "Tel. 09094 / 9028496 · großer Parkplatz vor dem Laden",
 "lat": 48.821667,
-"lng": 10.971222
+"lng": 10.971222,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"kaese",
+"fleisch",
+"brot",
+"gemuese",
+"getraenke",
+"bedarf",
+"hygiene"
+],
+"bezahlarten": [
+"karte"
+],
+"zeiten_plan": null
 },
 {
 "id": "dl-wolferstadt",
@@ -135,12 +262,28 @@
 "name": "Dorfladen Wolferstadt",
 "ort": "Wolferstadt",
 "adresse": "Döckinger Straße 1, 86709 Wolferstadt",
-"angebot": "Stehcafé mit Selbstbedienung\nRegional: Kartoffeln, Honig, Äpfel und Saft, Nudeln, Käse, Eier und Spätzle, Bier, Backwaren, Fleisch und Wurst, Mehl, Spirituosen",
-"zeiten": "Mo, Di, Do, Fr 6:30–11:00 und 15:00–18:00 Uhr\nMi, Sa 6:30–11:30 Uhr",
+"angebot": "Stehcafé mit Selbstbedienung\r\nRegional: Kartoffeln, Honig, Äpfel und Saft, Nudeln, Käse, Eier und Spätzle, Bier, Backwaren, Fleisch und Wurst, Mehl, Spirituosen",
+"zeiten": "Mo, Di, Do, Fr 6:30–11:00 und 15:00–18:00 Uhr\r\nMi, Sa 6:30–11:30 Uhr",
 "bezahlung": "",
 "hinweis": "Tel. 09092 / 6955",
 "lat": 48.902832,
-"lng": 10.780677
+"lng": 10.780677,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"kaese",
+"fleisch",
+"brot",
+"nudeln",
+"kartoffeln",
+"gemuese",
+"honig",
+"mehl",
+"getraenke",
+"alkohol"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dlb-fessenheim",
@@ -148,12 +291,29 @@
 "name": "Dorfladenbox Fessenheim",
 "ort": "Fessenheim",
 "adresse": "Bürgstraße 1, 86759 Wechingen-Fessenheim",
-"angebot": "Selbstbedienungsladen mit 671 Produkten von 57 Lieferanten, vor allem aus Fessenheim und Umgebung\nEier, Milchprodukte, Käse, Fleisch und Wurst, Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Snacks, Eingemachtes, Mehl, Nudeln",
-"zeiten": "Rund um die Uhr (24/7)",
+"angebot": "Selbstbedienungsladen mit 671 Produkten von 57 Lieferanten, vor allem aus Fessenheim und Umgebung\r\nEier, Milchprodukte, Käse, Fleisch und Wurst, Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Snacks, Eingemachtes, Mehl, Nudeln",
+"zeiten": "Rund um die Uhr",
 "bezahlung": "",
-"hinweis": "Tel. +49 157 92452584 · www.dorfladenbox.com\nPin-Position ungefähr (Bürgstraße), bitte bei Bedarf verschieben",
+"hinweis": "Tel. +49 157 92452584 · www.dorfladenbox.com\r\nPin-Position ungefähr (Bürgstraße), bitte bei Bedarf verschieben",
 "lat": 48.8645,
-"lng": 10.6228
+"lng": 10.6228,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"milch",
+"kaese",
+"fleisch",
+"fisch",
+"nudeln",
+"honig",
+"mehl",
+"eingemachtes",
+"fertig",
+"getraenke",
+"alkohol"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dlb-fremdingen",
@@ -161,12 +321,30 @@
 "name": "Dorfladenbox Fremdingen",
 "ort": "Fremdingen",
 "adresse": "Bruckfeld 5, 86742 Fremdingen",
-"angebot": "Selbstbedienungsladen mit 626 Produkten von 56 Lieferanten, überwiegend regional\nEier, Milchprodukte, Käse, Fleisch und Wurst, Lamm, Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Snacks, Eingemachtes, Mehl, Nudeln, Brot und Gebäck",
-"zeiten": "Rund um die Uhr (24/7)",
+"angebot": "Selbstbedienungsladen mit 626 Produkten von 56 Lieferanten, überwiegend regional\r\nEier, Milchprodukte, Käse, Fleisch und Wurst, Lamm, Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Snacks, Eingemachtes, Mehl, Nudeln, Brot und Gebäck",
+"zeiten": "Rund um die Uhr",
 "bezahlung": "",
 "hinweis": "Tel. +49 157 92452584 · www.dorfladenbox.com",
 "lat": 48.975471,
-"lng": 10.448441
+"lng": 10.448441,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"milch",
+"kaese",
+"fleisch",
+"fisch",
+"brot",
+"nudeln",
+"honig",
+"mehl",
+"eingemachtes",
+"fertig",
+"getraenke",
+"alkohol"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dlb-noerdlingen",
@@ -174,12 +352,30 @@
 "name": "Dorfladenbox Nördlingen",
 "ort": "Nördlingen",
 "adresse": "Kerschensteinerstraße 1, 86720 Nördlingen",
-"angebot": "Selbstbedienungsladen mit 751 Produkten von 62 Lieferanten\nBackwaren, Eier, Milchprodukte, Käse, Fleisch und Wurst (auch Bio), Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Nüsse, Eis, Eingemachtes, Mehl",
-"zeiten": "Rund um die Uhr (24/7)",
+"angebot": "Selbstbedienungsladen mit 751 Produkten von 62 Lieferanten\r\nBackwaren, Eier, Milchprodukte, Käse, Fleisch und Wurst (auch Bio), Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Nüsse, Eis, Eingemachtes, Mehl",
+"zeiten": "Rund um die Uhr",
 "bezahlung": "",
 "hinweis": "Tel. +49 157 92452584 · www.dorfladenbox.com",
 "lat": 48.85369,
-"lng": 10.505559
+"lng": 10.505559,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"milch",
+"kaese",
+"fleisch",
+"fisch",
+"brot",
+"honig",
+"mehl",
+"eingemachtes",
+"fertig",
+"getraenke",
+"alkohol",
+"eis"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dlb-rain",
@@ -187,12 +383,32 @@
 "name": "Dorfladenbox Rain (Seel)",
 "ort": "Rain",
 "adresse": "Bahnhofstraße 20, 86641 Rain",
-"angebot": "Selbstbedienungsladen mit rund 700 Produkten von 37 Lieferanten, vor allem aus Rain und Umgebung\nEier, Milchprodukte, Käse, Fleisch und Wurst, Fisch, Honig, Fertiggerichte, Suppen, Getränke, Spirituosen, Süßes, Eis, Mehl, Nudeln, Brot, Gewürze, Öle, Obst und Gemüse, Naturkosmetik\nVon Seel: Apfel- und Birnensaft",
-"zeiten": "Rund um die Uhr (24/7)",
+"angebot": "Selbstbedienungsladen mit rund 700 Produkten von 37 Lieferanten, vor allem aus Rain und Umgebung\r\nEier, Milchprodukte, Käse, Fleisch und Wurst, Fisch, Honig, Fertiggerichte, Suppen, Getränke, Spirituosen, Süßes, Eis, Mehl, Nudeln, Brot, Gewürze, Öle, Obst und Gemüse, Naturkosmetik\r\nVon Seel: Apfel- und Birnensaft",
+"zeiten": "Rund um die Uhr",
 "bezahlung": "",
-"hinweis": "Tel. +49 157 92512801 · www.dorfladenbox.com\nPin-Position ungefähr (Bahnhofstraße), bitte bei Bedarf verschieben",
+"hinweis": "Tel. +49 157 92512801 · www.dorfladenbox.com\r\nPin-Position ungefähr (Bahnhofstraße), bitte bei Bedarf verschieben",
 "lat": 48.691191,
-"lng": 10.920267
+"lng": 10.920267,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"milch",
+"kaese",
+"fleisch",
+"fisch",
+"brot",
+"nudeln",
+"gemuese",
+"honig",
+"mehl",
+"fertig",
+"getraenke",
+"alkohol",
+"eis",
+"hygiene"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "dlb-wallerstein",
@@ -200,12 +416,30 @@
 "name": "Dorfladenbox Wallerstein",
 "ort": "Wallerstein",
 "adresse": "Birkhauser Straße 5, 86757 Wallerstein",
-"angebot": "Selbstbedienungsladen mit 621 Produkten von 57 Lieferanten\nEier, Milchprodukte, Käse, Fleisch und Wurst, Lamm, geräucherter Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Snacks, Eingemachtes, Mehl, Nudeln, Brot und Gebäck",
-"zeiten": "Rund um die Uhr (24/7)",
+"angebot": "Selbstbedienungsladen mit 621 Produkten von 57 Lieferanten\r\nEier, Milchprodukte, Käse, Fleisch und Wurst, Lamm, geräucherter Fisch, Honig, Fertiggerichte, Getränke, Bier, Süßes, Snacks, Eingemachtes, Mehl, Nudeln, Brot und Gebäck",
+"zeiten": "Rund um die Uhr",
 "bezahlung": "",
 "hinweis": "Tel. +49 157 92452584 · www.dorfladenbox.com",
 "lat": 48.893182,
-"lng": 10.477398
+"lng": 10.477398,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [
+"eier",
+"milch",
+"kaese",
+"fleisch",
+"fisch",
+"brot",
+"nudeln",
+"honig",
+"mehl",
+"eingemachtes",
+"fertig",
+"getraenke",
+"alkohol"
+],
+"bezahlarten": [],
+"zeiten_plan": null
 },
 {
 "id": "omxps2fddtag7",
@@ -218,6 +452,62 @@
 "bezahlung": "Bargeld / Karte",
 "hinweis": "",
 "lat": 48.844722,
-"lng": 10.620947
+"lng": 10.620947,
+"geaendert": "2026-12-16T07:47:15.832417+00:00",
+"produkte": [],
+"bezahlarten": [
+"bar",
+"karte"
+],
+"zeiten_plan": null
+},
+{
+"id": "omxpvx8wv455z",
+"typ": "automat",
+"name": "Xander Hof",
+"ort": "Möttingen",
+"adresse": "Dorfplatz 14",
+"angebot": "",
+"zeiten": "Rund um die Uhr",
+"bezahlung": "Bargeld / Karte",
+"hinweis": "https://xander-hof.de/automaten/",
+"lat": 48.809457,
+"lng": 10.582858,
+"geaendert": "2026-12-16T08:47:23.278+00:00",
+"produkte": [
+"eier",
+"milch",
+"kaese",
+"fleisch",
+"nudeln",
+"kartoffeln",
+"eis"
+],
+"bezahlarten": [
+"bar",
+"karte"
+],
+"zeiten_plan": null
+},
+{
+"id": "omxq0ei6w6llw",
+"typ": "automat",
+"name": "TONI Automat",
+"ort": "Alerheim",
+"adresse": "Hauptstraße 18",
+"angebot": "Fleisch, Frühstücksachen",
+"zeiten": "Rund um die Uhr",
+"bezahlung": "Karte",
+"hinweis": "Befindet sich außerhalb vom Dorfladen",
+"lat": 48.844726,
+"lng": 10.621086,
+"geaendert": "2026-12-16T10:52:08.667+00:00",
+"produkte": [
+"fleisch"
+],
+"bezahlarten": [
+"karte"
+],
+"zeiten_plan": null
 }
 ]

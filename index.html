@@ -45,6 +45,25 @@ body.editing header{background:#5a4500}
 .link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px;font-size:14px}
 .tipbox{display:grid;gap:2px;width:calc(100% - 32px);margin:16px 16px 0;padding:12px 14px;border-radius:12px;border:0;background:#fff3c4;color:#5a4500;text-align:left}
 .tip{padding:14px 16px;border-top:1px solid var(--line)}.tip h3{font-size:22px;margin:4px 0}.tip p{margin:4px 0}.pre{white-space:pre-line}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0}
+legend{font-size:14px;font-weight:600;padding:0 4px}
+.flab{font-size:13px;color:var(--mute);margin:6px 0 6px;font-weight:600}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
+.pchip span{font-size:18px;line-height:1}
+.pchip[aria-pressed=true]{background:#1f5a32;border-color:#1f5a32;color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--green) 12%,transparent);font-size:14px}
+.tag span{font-size:16px;line-height:1}
+.check{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:500;min-height:40px}
+.check input{width:22px;height:22px;min-height:0}
+.plan{display:grid;gap:6px}
+.day{display:grid;grid-template-columns:2.2em 1fr;gap:4px 8px;align-items:center}
+.day .rng,.day .mini{grid-column:2}
+.rng{display:flex;align-items:center;gap:6px}
+.rng input{flex:1;min-height:40px;padding:6px 8px}
+.mini{min-height:34px;padding:4px 10px;font-size:13px;justify-self:start}
+dd a{color:var(--green);word-break:break-all}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .sub{font-size:22px;margin:22px 0 4px}
 .qr{width:220px;max-width:70%;margin:12px 0;background:#fff;padding:8px;border-radius:12px}.qr svg{display:block;width:100%;height:auto}
@@ -79,7 +98,7 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
 <div id="bar">
   <input id="q" type="search" placeholder="Suchen: Ort, Eier, Kuchen, Wurst …" aria-label="Suchen">
   <button class="btn" id="listBtn">Liste</button>
-  <button class="btn" id="editBtn" hidden aria-pressed="false">Bearbeiten: aus</button>
+  <button class="btn" id="editBtn" hidden aria-pressed="false">Bearbeiten</button>
   <button class="btn pri" id="addBtn">Tipp geben</button>
   <div id="chips" role="group" aria-label="Kategorien"></div>
 </div>
@@ -229,7 +248,30 @@ $('#chips').addEventListener('click',e=>{const t=e.target.closest('.chip');if(!t
  if(active.size===CATS.length){active=new Set([id])}else if(active.has(id)){active.delete(id);if(!active.size)active=new Set(CATS.map(c=>c.id))}else active.add(id);
  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',active.has(x.dataset.c)));render()});
 $('#q').addEventListener('input',render);
-const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filter(p=>active.has(p.typ in CAT?p.typ:'sonst')&&(!q||[p.name,p.ort,p.adresse,p.angebot,CAT[p.typ]?.n].join(' ').toLowerCase().includes(q)))};
+/* ---- Angebot, Bezahlung, Öffnungszeiten ---- */
+const PROD=[
+ {g:'Lebensmittel',id:'eier',i:'🥚',n:'Eier'},{g:'Lebensmittel',id:'milch',i:'🥛',n:'Milch'},{g:'Lebensmittel',id:'kaese',i:'🧀',n:'Käse & Joghurt'},
+ {g:'Lebensmittel',id:'fleisch',i:'🥩',n:'Fleisch & Wurst'},{g:'Lebensmittel',id:'fisch',i:'🐟',n:'Fisch'},{g:'Lebensmittel',id:'brot',i:'🍞',n:'Brot & Backwaren'},
+ {g:'Lebensmittel',id:'kuchen',i:'🍰',n:'Kuchen'},{g:'Lebensmittel',id:'nudeln',i:'🍝',n:'Nudeln'},{g:'Lebensmittel',id:'kartoffeln',i:'🥔',n:'Kartoffeln'},
+ {g:'Lebensmittel',id:'gemuese',i:'🥕',n:'Obst & Gemüse'},{g:'Lebensmittel',id:'honig',i:'🍯',n:'Honig'},{g:'Lebensmittel',id:'mehl',i:'🌾',n:'Mehl & Getreide'},
+ {g:'Lebensmittel',id:'eingemachtes',i:'🫙',n:'Marmelade & Eingemachtes'},{g:'Lebensmittel',id:'fertig',i:'🍲',n:'Fertiggerichte'},{g:'Lebensmittel',id:'getraenke',i:'🧃',n:'Säfte & Getränke'},
+ {g:'Lebensmittel',id:'alkohol',i:'🍺',n:'Bier, Wein & Schnaps'},{g:'Lebensmittel',id:'eis',i:'🍦',n:'Eis'},
+ {g:'Mehr',id:'bedarf',i:'🛒',n:'Täglicher Bedarf'},{g:'Mehr',id:'hygiene',i:'🧼',n:'Hygiene & Seifen'},{g:'Mehr',id:'deko',i:'🕯️',n:'Deko'},
+ {g:'Mehr',id:'geschenke',i:'🎁',n:'Geschenkartikel'},{g:'Mehr',id:'blumen',i:'💐',n:'Blumen & Pflanzen'}];
+const PRODM=Object.fromEntries(PROD.map(x=>[x.id,x]));
+const PAY=[{id:'bar',i:'💶',n:'Bargeld'},{id:'karte',i:'💳',n:'Kartenzahlung'},{id:'vertrauen',i:'🤝',n:'Kasse des Vertrauens'}];
+const PAYM=Object.fromEntries(PAY.map(x=>[x.id,x]));
+const ALWAYS=['automat','box'];
+const DAYS=[['mo','Mo'],['di','Di'],['mi','Mi'],['do','Do'],['fr','Fr'],['sa','Sa'],['so','So']];
+const arr=v=>Array.isArray(v)?v:[];
+const hm=t=>t.replace(/^0(\d)/,'$1');
+function planText(plan){if(!plan)return'';const key=d=>(plan[d]||[]).filter(r=>r[0]&&r[1]).map(r=>hm(r[0])+'–'+hm(r[1])).join(' und ');
+ const out=[];let i=0;while(i<7){const k=key(DAYS[i][0]);let j=i;while(j+1<7&&key(DAYS[j+1][0])===k)j++;
+  if(k)out.push((j>i?(j===i+1?DAYS[i][1]+', '+DAYS[j][1]:DAYS[i][1]+'–'+DAYS[j][1]):DAYS[i][1])+' '+k+' Uhr');i=j+1}
+ return out.join('\n')}
+const zeitenOf=p=>ALWAYS.includes(p.typ)||p.rund?'Rund um die Uhr':(p.zeiten||'');
+const chip=(x,on,a)=>`<button type="button" class="pchip" data-a="${a}" data-v="${x.id}" aria-pressed="${on}"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</button>`;
+const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filter(p=>active.has(p.typ in CAT?p.typ:'sonst')&&(!q||[p.name,p.ort,p.adresse,p.angebot,CAT[p.typ]?.n,...arr(p.produkte).map(x=>PRODM[x]?.n)].join(' ').toLowerCase().includes(q)))};
 
 /* ---- Darstellung ---- */
 const side=$('#side');
@@ -251,7 +293,7 @@ const isEdit=()=>admin&&editing;
 
 function render(){syncMarkers();$('#count').textContent=places.length?`${places.length} ${places.length===1?'Ort':'Orte'}`:'';
  $('#addBtn').textContent=isEdit()?'+ Ort eintragen':'Tipp geben';
- $('#editBtn').hidden=!admin;$('#editBtn').setAttribute('aria-pressed',isEdit());$('#editBtn').textContent=isEdit()?'Bearbeiten: an':'Bearbeiten: aus';
+ $('#editBtn').hidden=!admin;$('#editBtn').setAttribute('aria-pressed',isEdit());$('#editBtn').textContent='Bearbeiten';$('#editBtn').title=isEdit()?'Bearbeitungsmodus ist an, zum Ausschalten tippen':'Bearbeitungsmodus einschalten';
  document.body.classList.toggle('editing',isEdit());
  if(view.m==='list')renderList();else if(view.m==='detail')renderDetail();else if(view.m==='tips')renderTips();else if(view.m==='share')renderShare();else if(view.m==='login')renderLogin()}
 
@@ -262,15 +304,20 @@ function renderList(){const v=visible().sort((a,b)=>(a.ort||'').localeCompare(b.
  const tipBox=admin?`<button class="tipbox" data-a="tips"><b>${tips.length} ${tips.length===1?'neuer Tipp':'neue Tipps'}</b><span>Ansehen und als Ort übernehmen ›</span></button>`:'';
  if(!places.length){side.innerHTML=tipBox+`<div class="empty"><h3>Noch keine Orte</h3><p class="muted">${isEdit()?'Trag den ersten Ort ein.':'Kennst du einen Hofladen, Automaten oder Dorfladen? Schick uns einen Tipp.'}</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="add">${isEdit()?'+ Ersten Ort eintragen':'Tipp geben'}</button></div></div>`+footer();return}
  side.innerHTML=tipBox+`<div class="sec" style="padding-bottom:8px"><h2>${v.length===places.length?'Alle Orte':v.length+' Treffer'}</h2><p class="muted">Antippen für Adresse und Angebot</p></div>`+
- (v.length?v.map(p=>`<button class="item" data-id="${esc(p.id)}">${pinSvg(CAT[p.typ]||CAT.sonst,14,18)}<b>${esc(p.name)}</b><span>${esc(p.ort||'')}${p.angebot?' · '+esc(p.angebot.split('\n')[0]):''}</span></button>`).join(''):`<p class="sec muted">Nichts gefunden. Probier einen anderen Suchbegriff oder schalte weitere Kategorien ein.</p>`)
+ (v.length?v.map(p=>`<button class="item" data-id="${esc(p.id)}">${pinSvg(CAT[p.typ]||CAT.sonst,14,18)}<b>${esc(p.name)}</b><span>${esc(p.ort||'')}${arr(p.produkte).length?' · '+esc(arr(p.produkte).map(x=>PRODM[x]?.n).filter(Boolean).slice(0,4).join(', ')):(p.angebot?' · '+esc(p.angebot.split('\n')[0]):'')}</span></button>`).join(''):`<p class="sec muted">Nichts gefunden. Probier einen anderen Suchbegriff oder schalte weitere Kategorien ein.</p>`)
  +`<div class="sec"><p class="muted">Fehlt etwas oder hat sich etwas geändert?</p><div class="row" style="margin-top:6px"><button class="btn" data-a="tip">Tipp geben</button></div></div>`+footer()}
 
 function renderDetail(){const p=places.find(x=>x.id===view.id);if(!p){view={m:'list'};return render()}
  const c=CAT[p.typ]||CAT.sonst,dest=`${p.lat},${p.lng}`;
- const f=(k,l)=>p[k]?`<div><dt>${l}</dt><dd>${esc(p[k])}</dd></div>`:'';
+ const pr=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean),pay=arr(p.bezahlarten).map(x=>PAYM[x]).filter(Boolean),z=zeitenOf(p);
+ const tags=l=>`<div class="tags">${l.map(x=>`<span class="tag"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</span>`).join('')}</div>`;
+ const hin=p.hinweis?esc(p.hinweis).replace(/https:\/\/[^\s<]+/g,m=>`<a href="${m}" target="_blank" rel="noopener">${m}</a>`):'';
  side.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2 style="margin-top:8px;font-size:32px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc([p.adresse,p.ort].filter(Boolean).join(', '))}</p>
- <dl>${f('angebot','Was gibt es?')}${f('zeiten','Wann geöffnet?')}${f('bezahlung','Bezahlung')}${f('hinweis','Hinweis')}</dl>
- <div class="row"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}" target="_blank" rel="noopener">Route planen</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=17/${p.lat}/${p.lng}" target="_blank" rel="noopener">OpenStreetMap</a></div>
+ <div class="row"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving" target="_blank" rel="noopener">Route in Google Maps</a></div>
+ <dl>${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${esc(p.angebot)}</span>`:''}</dd></div>`:''}
+ ${z?`<div><dt>Wann geöffnet?</dt><dd>${esc(z)}</dd></div>`:''}
+ ${pay.length?`<div><dt>Bezahlung</dt><dd>${tags(pay)}</dd></div>`:(p.bezahlung?`<div><dt>Bezahlung</dt><dd>${esc(p.bezahlung)}</dd></div>`:'')}
+ ${hin?`<div><dt>Hinweis</dt><dd>${hin}</dd></div>`:''}</dl>
  ${isEdit()?`<div class="row"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`:`<div class="row"><button class="btn ghost" data-a="tipfix">Fehler melden</button></div>`}
  ${p.geaendert?`<p class="muted" style="margin-top:16px">Zuletzt aktualisiert am ${esc(fmtDate(p.geaendert))}</p>`:''}</div>`}
 
@@ -283,21 +330,45 @@ function wireForm(keys,onSubmit){const f=$('#f');for(const k of keys)if(f.elemen
  f.addEventListener('input',e=>{draft[e.target.name]=e.target.value;if(e.target.name==='typ'&&draftMk)draftMk.setIcon(pinIcon(draft.typ||'sonst',true));
   if(e.target.name==='ort'&&typeof draft.lat!=='number'){const v=e.target.value.trim().toLowerCase(),o=PLACES.find(x=>x[4]&&x[0].toLowerCase()===v)||PLACES.find(x=>x[0].toLowerCase()===v);if(o)map.setView([o[2],o[3]],15)}});
  f.addEventListener('submit',e=>{e.preventDefault();onSubmit()});posInfo();openSide(true);side.scrollTop=0}
-const OKEYS=['name','typ','ort','adresse','angebot','zeiten','bezahlung','hinweis'];
+const OKEYS=['name','typ','ort','adresse','angebot','hinweis'];
 function startForm(p,pre){stopPick();view={m:'form'};draft=p?{...p}:{id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),typ:'hofladen',name:'',ort:'',adresse:'',angebot:'',zeiten:'',bezahlung:'',hinweis:'',...(pre||{})};
+ draft.produkte=[...arr(draft.produkte)];draft.bezahlarten=[...arr(draft.bezahlarten)];
+ draft.plan=draft.zeiten_plan?JSON.parse(JSON.stringify(draft.zeiten_plan)):{};draft.rund=!ALWAYS.includes(draft.typ)&&draft.zeiten==='Rund um die Uhr';draft.altZeiten=(!draft.zeiten_plan&&!draft.rund&&draft.zeiten!=='Rund um die Uhr')?draft.zeiten||'':'';
+ if(!p&&!draft.bezahlarten.length&&!pre?.bezahlarten)draft.bezahlarten=[];
  removeDraftMk();if(typeof draft.lat==='number')setDraftPos(draft.lat,draft.lng);
  const opts=CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+ const grp=g=>PROD.filter(x=>x.g===g).map(x=>chip(x,draft.produkte.includes(x.id),'prod')).join('');
  side.innerHTML=formShell(p?'Ort bearbeiten':(tipFrom?'Tipp als Ort anlegen':'Neuen Ort eintragen'),'Felder mit * sind nötig.',`
  <label>Name *<input name="name" required maxlength="80" placeholder="z. B. Eierhäusle Familie Huber"></label>
  <label>Art *<select name="typ">${opts}</select></label>
  <label>Ort / Ortsteil *<input name="ort" list="orte" required maxlength="60" placeholder="z. B. Fessenheim"><datalist id="orte">${orteOpts()}</datalist></label>
  <label>Adresse oder Wegbeschreibung<input name="adresse" maxlength="120" placeholder="z. B. Hauptstraße 12, neben der Kirche"></label>
- <label>Was gibt es?<textarea name="angebot" maxlength="800" placeholder="z. B. Eier, Nudeln, Honig, im Sommer Kartoffeln"></textarea></label>
- <label>Wann geöffnet?<input name="zeiten" maxlength="200" placeholder="z. B. rund um die Uhr / Sa 8–12 Uhr"></label>
- <label>Bezahlung<input name="bezahlung" maxlength="120" placeholder="z. B. Bargeld, Kasse des Vertrauens, Karte"></label>
+ <fieldset><legend>Was gibt es?</legend><p class="flab">Lebensmittel</p><div class="pchips">${grp('Lebensmittel')}</div><p class="flab">Mehr</p><div class="pchips">${grp('Mehr')}</div>
+ <label style="margin-top:10px">Ergänzung (freiwillig)<textarea name="angebot" maxlength="800" placeholder="z. B. Spezialitäten, Saison, besondere Hersteller"></textarea></label></fieldset>
+ <fieldset><legend>Wann geöffnet?</legend><div id="zeiten"></div></fieldset>
+ <fieldset><legend>Bezahlung</legend><div class="pchips">${PAY.map(x=>chip(x,draft.bezahlarten.includes(x.id),'pay')).join('')}</div>${draft.bezahlung&&!draft.bezahlarten.length?`<p class="muted" style="margin:8px 0 0">Bisher eingetragen: ${esc(draft.bezahlung)}</p>`:''}</fieldset>
  <label>Hinweis<input name="hinweis" maxlength="300" placeholder="z. B. Telefon, Webseite, eigene Behälter mitbringen"></label>`,'Speichern');
- wireForm(OKEYS,save);if(typeof draft.lat!=='number')startPick();
+ wireForm(OKEYS,save);renderZeiten();
+ const f=$('#f');
+ f.addEventListener('click',e=>{const b=e.target.closest('.pchip');if(!b)return;const k=b.dataset.a==='prod'?'produkte':'bezahlarten',v=b.dataset.v,l=draft[k],i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);b.setAttribute('aria-pressed',i<0)});
+ f.addEventListener('change',e=>{if(e.target.name==='typ')renderZeiten()});
+ if(typeof draft.lat!=='number')startPick();
  if(p&&markers[p.id]){markers[p.id].remove();delete markers[p.id]}}
+function renderZeiten(){const el=$('#zeiten');if(!el)return;
+ if(ALWAYS.includes(draft.typ)){el.innerHTML=`<p class="pos">Rund um die Uhr geöffnet. Bei ${esc(CAT[draft.typ].n)}en wird das automatisch eingetragen.</p>`;return}
+ const rows=DAYS.map(([d,l])=>{const r=draft.plan[d]||[];const t=(i,j)=>`<input type="time" data-d="${d}" data-i="${i}" data-j="${j}" value="${esc(r[i]?.[j]||'')}" aria-label="${l} ${j?'bis':'von'}">`;
+  return `<div class="day"><b>${l}</b><div class="rng">${t(0,0)}<span>–</span>${t(0,1)}</div>${r.length>1||(r[1]&&(r[1][0]||r[1][1]))?`<div class="rng">${t(1,0)}<span>–</span>${t(1,1)}</div>`:`<button type="button" class="btn ghost mini" data-z="add" data-d="${d}">+ 2. Zeit</button>`}</div>`}).join('');
+ el.innerHTML=`<label class="check"><input type="checkbox" id="rund" ${draft.rund?'checked':''}> Rund um die Uhr geöffnet</label>
+ ${draft.rund?'':`<p class="flab">Wochenplan (leere Tage gelten als geschlossen)</p><div class="plan">${rows}</div>
+ <div class="row" style="margin-top:8px"><button type="button" class="btn mini" data-z="copy">Montag auf Di–Fr übertragen</button><button type="button" class="btn ghost mini" data-z="clear">Leeren</button></div>
+ <p class="muted" id="zprev" style="margin:8px 0 0;white-space:pre-line"></p>${draft.altZeiten?`<p class="muted" style="margin:6px 0 0">Bisher eingetragen: ${esc(draft.altZeiten)}<br>Bleibt so, solange der Wochenplan leer ist.</p>`:''}`}`;
+ const prev=()=>{const z=$('#zprev');if(z){const t=planText(draft.plan);z.textContent=t?'So erscheint es:\n'+t:''}};prev();
+ $('#rund').onchange=e=>{draft.rund=e.target.checked;renderZeiten()};
+ el.oninput=e=>{const t=e.target;if(!t.dataset.d)return;const d=t.dataset.d,i=+t.dataset.i,j=+t.dataset.j;const r=draft.plan[d]=draft.plan[d]||[];r[i]=r[i]||['',''];r[i][j]=t.value;prev()};
+ el.onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;
+  if(z==='add'){const r=draft.plan[b.dataset.d]=draft.plan[b.dataset.d]||[];r[0]=r[0]||['',''];r[1]=['',''];renderZeiten()}
+  if(z==='copy'){const m=draft.plan.mo;if(!m||!m.some(r=>r[0]&&r[1]))return toast('Bitte zuerst Montag ausfüllen.');for(const d of ['di','mi','do','fr'])draft.plan[d]=JSON.parse(JSON.stringify(m));renderZeiten()}
+  if(z==='clear'){draft.plan={};renderZeiten()}}}
 function startTip(about){stopPick();view={m:'tip'};removeDraftMk();
  draft={typ:about?.typ||'',name:about?.name||'',ort:about?.ort||'',beschreibung:about?`Korrektur zu „${about.name}“: `:'',von:'',kontakt:'',website:''};
  const opts=`<option value="">Weiß nicht</option>`+CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
@@ -327,6 +398,11 @@ async function save(){const f=$('#f');
  for(const k of ['name','ort'])if(!draft[k]?.trim()){toast('Bitte Name und Ort ausfüllen.');f.elements[k].focus();return}
  if(!sb||!admin){toast('Nur angemeldete Ersteller können speichern.');return}
  const rec={id:draft.id};for(const k of OKEYS)rec[k]=String(draft[k]||'').trim();rec.lat=draft.lat;rec.lng=draft.lng;rec.geaendert=new Date().toISOString();
+ rec.produkte=PROD.map(x=>x.id).filter(id=>draft.produkte.includes(id));rec.bezahlarten=PAY.map(x=>x.id).filter(id=>draft.bezahlarten.includes(id));
+ const plan={};for(const [d] of DAYS){const r=(draft.plan[d]||[]).filter(x=>x&&x[0]&&x[1]);if(r.length)plan[d]=r}
+ const always=ALWAYS.includes(rec.typ)||draft.rund,pt=planText(plan);
+ rec.zeiten_plan=always||!pt?null:plan;rec.zeiten=always?'Rund um die Uhr':(pt||draft.altZeiten||'');
+ rec.bezahlung=rec.bezahlarten.length?rec.bezahlarten.map(x=>PAYM[x].n).join(', '):(draft.bezahlung||'');
  busy(true,'Speichert …');
  const {error}=await sb.from('orte').upsert(rec);
  if(error){busy(false,'Speichern');toast('Speichern fehlgeschlagen: '+error.message);return}
