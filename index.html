@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Regional im Donau-Ries</title>
+<title>Wo gibt’s – Regional im Donau-Ries</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5a32">
-<meta name="description" content="Hofläden, Verkaufsautomaten, Dorfläden und Dorfladenboxen im Landkreis Donau-Ries auf einer Karte.">
+<meta name="description" content="Wo gibt’s: Hofläden, Verkaufsautomaten, Dorfläden und Dorfladenboxen im Landkreis Donau-Ries auf einer Karte.">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Regional DON">
+<meta name="apple-mobile-web-app-title" content="Wo gibt’s"><meta name="application-name" content="Wo gibt’s">
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf7ee,#14201a);--panel:light-dark(#fff,#1b2a22);--ink:light-dark(#1d2a22,#eef2ea);--mute:light-dark(#5f6b62,#a9b5ab);--line:light-dark(#e3dccb,#2c3d33);--green:light-dark(#1f5a32,#7fc28f);--top:#1f5a32;--acc:#d8452b;--land:light-dark(#f4ecd6,#22362a);--out:light-dark(#e6e2d6,#18241d);--sea:light-dark(#f1eee5,#1a241e);--mapbg:light-dark(#f1eee5,#1a241e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:light-dark(#fbf7ee,#14201a);--panel:light-dark(#fff,#1b2a22);--ink:light-dark(#1d2a22,#eef2ea);--mute:light-dark(#5f6b62,#a9b5ab);--line:light-dark(#e3dccb,#2c3d33);--green:light-dark(#1f5a32,#7fc28f);--top:#1f5a32;--acc:#d8452b;--land:light-dark(#f4ecd6,#22362a);--out:light-dark(#e6e2d6,#18241d);--sea:light-dark(#f1eee5,#1a241e);--mapbg:light-dark(#f1eee5,#1a241e)}
+
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
@@ -33,7 +34,7 @@ button{cursor:pointer}
 #app{display:grid;grid-template-rows:auto auto 1fr;height:100dvh}
 header{background:var(--top);color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
 header svg{flex:none}
-header h1{font-size:30px;letter-spacing:.2px}
+header h1{font-size:32px;letter-spacing:.2px}header h1 .q{color:#ffb4a3}
 header p{margin:0;font-size:14px;opacity:.85}
 #count{margin-left:auto;font-size:14px;opacity:.9;white-space:nowrap}
 .hbtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font-weight:600}
@@ -74,12 +75,12 @@ dd a{color:var(--green);word-break:break-all}
 .url{font-size:14px;word-break:break-all;color:var(--mute)}
 header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 
-@media(max-width:600px){header{padding-block:8px}header h1{font-size:24px}header p{display:none}header svg{width:30px;height:30px}}
+@media(max-width:600px){header{padding-block:8px}header h1{font-size:26px}header p{font-size:13px}header p .x{display:none}header svg{width:30px;height:30px}}
 </style>
 <div id="app">
 <header>
   <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 3c-6.6 0-12 5.2-12 11.7C7 23.5 19 35 19 35s12-11.5 12-20.3C31 8.2 25.6 3 19 3z" fill="#d8452b"/><path d="M12.5 17.5 19 11l6.5 6.5V24h-13z" fill="#fff"/><rect x="17" y="19" width="4" height="5" fill="#d8452b"/></svg>
-  <div><h1>Regional im Donau-Ries</h1><p>Hofläden, Automaten &amp; Dorfläden auf einen Blick</p></div>
+  <div><h1>Wo gibt’s<span class="q">?</span></h1><p>Regional im Donau-Ries<span class="x"> · Hofläden, Automaten &amp; Dorfläden</span></p></div>
   <span id="count"></span>
   <button id="shareBtn" class="hbtn" aria-label="Teilen und installieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Teilen</span></button>
 </header>
@@ -112,11 +113,14 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
 #map{height:100%;background:var(--sea);isolation:isolate}
 .leaflet-container{font:inherit;background:var(--sea)}
 #side{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;min-height:0}
+#grab{display:none}
 @media(max-width:820px){
  #main{grid-template-columns:1fr}
  #side{position:absolute;left:0;right:0;bottom:0;max-height:72%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;z-index:500;transform:translateY(105%);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
  #side.open{transform:none}
- #side::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 0}
+ #grab{display:flex;position:sticky;top:0;z-index:2;background:var(--panel);height:36px;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+ #grab .bar{width:48px;height:5px;border-radius:9px;background:#cfc6b2}
+ #sheetX{position:absolute;right:8px;top:2px;width:40px;height:34px;border:0;background:none;font-size:20px;color:var(--mute)}
 }
 .sec{padding:16px}
 .sec h2{font-size:26px}
@@ -144,7 +148,7 @@ form textarea{min-height:90px;resize:vertical}
 </style>
 <main id="main">
   <div id="map" aria-label="Karte Landkreis Donau-Ries"></div><div id="mapload">Karte lädt …</div>
-  <aside id="side"><div class="sec"><p class="muted">Karte wird geladen …</p></div></aside>
+  <aside id="side"><div id="grab"><span class="bar"></span><button id="sheetX" aria-label="Schließen">✕</button></div><div id="sidec"><div class="sec"><p class="muted">Karte wird geladen …</p></div></div></aside>
 </main>
 </div>
 
@@ -154,15 +158,15 @@ form textarea{min-height:90px;resize:vertical}
 #dlg{position:fixed;inset:0;background:#0006;z-index:960;display:none;place-items:center;padding:16px}
 #dlg div{background:var(--panel);border-radius:16px;padding:20px;max-width:360px}
 .pin{width:30px;height:38px}
-.lbl{font:600 12px Barlow,sans-serif;color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--mapbg),0 0 3px var(--mapbg),0 0 2px var(--mapbg);pointer-events:none;transform:translate(-50%,-50%);display:inline-block}
+.lbl{font:600 12px Barlow,sans-serif;color:#1d2a22;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff;pointer-events:none;transform:translate(-50%,-50%);display:inline-block}
 .lbl.big{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.3px}
-.lbl.nb{color:var(--mute);font-weight:500;font-style:italic}
+.lbl.nb{color:#6b6458;font-weight:500;font-style:italic}
 .mask{fill:var(--bg);fill-opacity:.5}
 .drline{stroke:var(--green)}
 #mapload{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--panel);padding:6px 14px;border-radius:99px;font-size:14px;box-shadow:0 2px 10px #0002}
 .leaflet-div-icon{background:none;border:0}
-.lt11 .lbl.v,.lt13 .lbl.h,.lt15 .lbl.d,.lt13 .lbl.nb{display:none}
-.lbl.v{font-size:13px}.lbl.h{font-weight:500;font-size:12px}.lbl.d{font-weight:400;font-size:11px;color:var(--mute)}
+.ge11 .lbl.nb{display:none}.lbl.off{display:none}
+.lbl.v{font-size:13px}.lbl.h{font-weight:500;font-size:12px}.lbl.d{font-weight:400;font-size:11px;color:#4a5249}
 </style>
 <div id="hint">Tippe auf die Karte, wo sich der Ort befindet</div>
 <div id="toast" role="status"></div>
@@ -199,7 +203,7 @@ map.fitBounds([[b[1],b[0]],[b[3],b[2]]],{padding:[10,10]});
 map.attributionControl.setPrefix(false).addAttribution('Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende');
 const ll=r=>r.map(([x,y])=>[y,x]);
 const polyLL=(g,t)=>t==='MultiPolygon'?g.map(p=>p.map(ll)):g.map(ll);
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const isDark=()=>false; /* immer helle Karte mit dunkler Schrift, auf allen Geräten gleich */
 const PAL={l:{bg:'#f1eee5',W:'#d3e5c4',A:'#a8d2ec',R:'#e6ddcd',F:'#ece2c8',I:'#e2dce6',wl:'#86bde0',rl:'#a09a8e',cs:'#cbc2ad',n:'#fff',u:'#fff',t:'#fff',s:'#f8e6a2',p:'#f4c872',m:'#ea9467'},
  d:{bg:'#1a241e',W:'#213428',A:'#1e3a4e',R:'#2b332d',F:'#2c3229',I:'#2e2c34',wl:'#3d79a0',rl:'#6e6a62',cs:'#0f1612',n:'#3f4b43',u:'#465249',t:'#525e55',s:'#706635',p:'#7d5e2e',m:'#8c4f33'}};
 /* Vektordaten aus OpenStreetMap: Straßen, Ortsflächen, Wald, Gewässer */
@@ -214,7 +218,7 @@ function buildIndex(Lyr){F={};const all=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
 const cl=(v,m)=>Math.max(0,Math.min(m-1,Math.floor(v)));
 function cellR(bb){return[cl((bb[0]-G.x0)/G.cw,GN),cl((bb[1]-G.y0)/G.ch,GN),cl((bb[2]-G.x0)/G.cw,GN),cl((bb[3]-G.y0)/G.ch,GN)]}
 const ORDER=['W','R','F','I','A','b','w','r','u','n','t','s','p','m'];
-const ROADW={m:7,p:6,s:5.2,t:4.6,u:3.6,n:3.2},MINZ={n:12,u:11,t:9,b:12.5,F:11,I:10};
+const ROADW={m:7,p:6,s:5.2,t:4.6,u:3.6,n:3.2},MINZ={n:13,u:11.5,t:9,b:12.5,F:11,I:10};
 function drawTile(ctx,co,dpr){const P=isDark()?PAL.d:PAL.l,z=co.z,sc=2**z,ox=co.x*256,oy=co.y*256;ctx.scale(dpr,dpr);ctx.fillStyle=P.bg;ctx.fillRect(0,0,256,256);if(!G)return;
  const pad=12/sc,tb=[ox/sc-pad,oy/sc-pad,(ox+256)/sc+pad,(oy+256)/sc+pad];if(tb[2]<G.x0||tb[3]<G.y0)return;
  const[c0,r0,c1,r1]=cellR(tb),seen=new Set(),by={};
@@ -238,9 +242,20 @@ const repaint=()=>base.redraw();matchMedia('(prefers-color-scheme: dark)').addEv
 new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let PLACES=[],ORTE=[];
 const RK=['big','v','h','d'];
-function addLabels(P){PLACES=P;P.forEach(([n,r,la,lo])=>L.marker([la,lo],{icon:L.divIcon({className:'',html:`<span class="lbl ${RK[r]}">${esc(n)}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-1000+(3-r)}).addTo(map));
- ORTE=[...new Set(P.filter(p=>p[4]&&p[1]<=2).map(p=>p[0]))].sort((a,b)=>a.localeCompare(b,'de'));const dl=$('#orte');if(dl)dl.innerHTML=ORTE.map(o=>`<option value="${esc(o)}">`).join('')}
-const zcls=()=>{const z=map.getZoom(),m=$('#map').classList;m.toggle('lt11',z<11);m.toggle('lt13',z<13);m.toggle('lt15',z<15)};map.on('zoomend',zcls);zcls();
+let LBL=[];
+function addLabels(P){PLACES=P;LBL=P.map(([n0,r,la,lo,inD])=>{const n=n0.replace(/ in Bayern$| \(Schwaben\)$| an der Donau$| \(Donau\)$/,'');const m=L.marker([la,lo],{icon:L.divIcon({className:'',html:`<span class="lbl ${RK[r]}">${esc(n)}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:-1000+(3-r)}).addTo(map);return {m,n,r,inD,la,lo}});
+ LBL.sort((a,b)=>a.r-b.r||b.inD-a.inD);
+ ORTE=[...new Set(P.filter(p=>p[4]&&p[1]<=2).map(p=>p[0]))].sort((a,b)=>a.localeCompare(b,'de'));const dl=$('#orte');if(dl)dl.innerHTML=ORTE.map(o=>`<option value="${esc(o)}">`).join('');declutter()}
+/* Ortsnamen aufräumen: je nach Zoom nur wichtige Orte, keine Überlappungen, nichts unter Pins */
+const MINLZ=[[9,10.5],[11.5,13],[14,15],[16,17]]; // [im Landkreis, außerhalb] je Rang: Stadt, Dorf, Weiler, Einzelhof
+let dcq=0;function declutter(){if(dcq)return;dcq=requestAnimationFrame(()=>{dcq=0;const z=map.getZoom(),bd=map.getBounds().pad(.1),boxes=[];
+ for(const id in markers){const mk=markers[id],pt=map.latLngToContainerPoint(mk.getLatLng());boxes.push([pt.x-15,pt.y-38,pt.x+15,pt.y])}
+ const np=boxes.length,ov=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],hit=(b,town)=>boxes.some((o,i)=>(!town||i>=np)&&ov(b,o));
+ for(const l of LBL){const el=l.m.getElement()?.firstChild;if(!el)continue;let show=z>=MINLZ[l.r][l.inD?0:1]&&bd.contains([l.la,l.lo]);
+  if(show){const pt=map.latLngToContainerPoint([l.la,l.lo]),fs=l.r===0?15:l.r===1?13:12,w=l.n.length*fs*.55+8,h=fs+6,b=[pt.x-w/2,pt.y-h/2,pt.x+w/2,pt.y+h/2];if(hit(b,l.r===0))show=false;else boxes.push(b)}
+  el.classList.toggle('off',!show)}})}
+map.on('zoomend moveend',declutter);
+const zcls=()=>{$('#map').classList.toggle('ge11',map.getZoom()>=11)};map.on('zoomend',zcls);zcls();
 (async()=>{const st=$('#mapload');try{const r=await fetch('map.json');const rd=r.body.getReader();const ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;st.textContent=`Karte lädt … ${(n/1048576).toFixed(1)} MB`}
  const d=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));buildIndex(d.L);addLabels(d.P);base.redraw();st.remove()}catch(e){st.textContent='Straßenkarte konnte nicht geladen werden.'}})();
 
@@ -274,9 +289,16 @@ const chip=(x,on,a)=>`<button type="button" class="pchip" data-a="${a}" data-v="
 const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filter(p=>active.has(p.typ in CAT?p.typ:'sonst')&&(!q||[p.name,p.ort,p.adresse,p.angebot,CAT[p.typ]?.n,...arr(p.produkte).map(x=>PRODM[x]?.n)].join(' ').toLowerCase().includes(q)))};
 
 /* ---- Darstellung ---- */
-const side=$('#side');
-const openSide=o=>side.classList.toggle('open',o);
-function syncMarkers(){const vis=new Set(visible().map(p=>p.id));
+const side=$('#side'),sc=$('#sidec');
+const openSide=o=>{side.classList.toggle('open',o);side.style.transform=''};
+/* Blatt nach unten wischen zum Schließen */
+{let y0=null,dy=0,t0=0,fromGrab=false;
+ side.addEventListener('touchstart',e=>{if(!mob())return;fromGrab=!!e.target.closest('#grab');if(!fromGrab&&side.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+ side.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||(!fromGrab&&side.scrollTop>0)){if(!fromGrab)y0=null;side.style.transform='';return}
+  e.preventDefault();side.style.transition='none';side.style.transform=`translateY(${dy}px)`},{passive:false});
+ side.addEventListener('touchend',()=>{if(y0===null)return;side.style.transition='';const fast=dy>40&&Date.now()-t0<250;if(dy>90||fast){if(picking)return;openSide(false)}else side.style.transform='';y0=null;dy=0})}
+$('#sheetX').onclick=()=>openSide(false);
+function syncMarkers(){setTimeout(declutter,0);const vis=new Set(visible().map(p=>p.id));
  for(const id in markers){if(!places.find(p=>p.id===id)||!vis.has(id)){markers[id].remove();delete markers[id]}}
  places.forEach(p=>{if(!vis.has(p.id)||typeof p.lat!=='number')return;const sel=view.m==='detail'&&view.id===p.id;
   if(!markers[p.id]){markers[p.id]=L.marker([p.lat,p.lng],{icon:pinIcon(p.typ,sel),title:p.name,riseOnHover:true}).on('click',()=>show(p.id)).addTo(map)}
@@ -302,8 +324,8 @@ function footer(){return `<div class="foot">${sb?'':`<p class="muted">Demo-Modus
 
 function renderList(){const v=visible().sort((a,b)=>(a.ort||'').localeCompare(b.ort||'','de')||(a.name||'').localeCompare(b.name||'','de'));
  const tipBox=admin?`<button class="tipbox" data-a="tips"><b>${tips.length} ${tips.length===1?'neuer Tipp':'neue Tipps'}</b><span>Ansehen und als Ort übernehmen ›</span></button>`:'';
- if(!places.length){side.innerHTML=tipBox+`<div class="empty"><h3>Noch keine Orte</h3><p class="muted">${isEdit()?'Trag den ersten Ort ein.':'Kennst du einen Hofladen, Automaten oder Dorfladen? Schick uns einen Tipp.'}</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="add">${isEdit()?'+ Ersten Ort eintragen':'Tipp geben'}</button></div></div>`+footer();return}
- side.innerHTML=tipBox+`<div class="sec" style="padding-bottom:8px"><h2>${v.length===places.length?'Alle Orte':v.length+' Treffer'}</h2><p class="muted">Antippen für Adresse und Angebot</p></div>`+
+ if(!places.length){sc.innerHTML=tipBox+`<div class="empty"><h3>Noch keine Orte</h3><p class="muted">${isEdit()?'Trag den ersten Ort ein.':'Kennst du einen Hofladen, Automaten oder Dorfladen? Schick uns einen Tipp.'}</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="add">${isEdit()?'+ Ersten Ort eintragen':'Tipp geben'}</button></div></div>`+footer();return}
+ sc.innerHTML=tipBox+`<div class="sec" style="padding-bottom:8px"><h2>${v.length===places.length?'Alle Orte':v.length+' Treffer'}</h2><p class="muted">Antippen für Adresse und Angebot</p></div>`+
  (v.length?v.map(p=>`<button class="item" data-id="${esc(p.id)}">${pinSvg(CAT[p.typ]||CAT.sonst,14,18)}<b>${esc(p.name)}</b><span>${esc(p.ort||'')}${arr(p.produkte).length?' · '+esc(arr(p.produkte).map(x=>PRODM[x]?.n).filter(Boolean).slice(0,4).join(', ')):(p.angebot?' · '+esc(p.angebot.split('\n')[0]):'')}</span></button>`).join(''):`<p class="sec muted">Nichts gefunden. Probier einen anderen Suchbegriff oder schalte weitere Kategorien ein.</p>`)
  +`<div class="sec"><p class="muted">Fehlt etwas oder hat sich etwas geändert?</p><div class="row" style="margin-top:6px"><button class="btn" data-a="tip">Tipp geben</button></div></div>`+footer()}
 
@@ -312,7 +334,7 @@ function renderDetail(){const p=places.find(x=>x.id===view.id);if(!p){view={m:'l
  const all=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean),pr=all.filter(x=>x.g!=='Service'),sv=all.filter(x=>x.g==='Service'),pay=arr(p.bezahlarten).map(x=>PAYM[x]).filter(Boolean),z=zeitenOf(p);
  const tags=l=>`<div class="tags">${l.map(x=>`<span class="tag"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</span>`).join('')}</div>`;
  const hin=p.hinweis?linkify(p.hinweis):'';
- side.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2 style="margin-top:8px;font-size:32px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc(p.adresse&&p.ort&&p.adresse.includes(p.ort)?p.adresse:[p.adresse,p.ort].filter(Boolean).join(', '))}</p>
+ sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2 style="margin-top:8px;font-size:32px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc(p.adresse&&p.ort&&p.adresse.includes(p.ort)?p.adresse:[p.adresse,p.ort].filter(Boolean).join(', '))}</p>
  <div class="row"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving" target="_blank" rel="noopener">Route in Google Maps</a></div>
  <dl>${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${linkify(p.angebot)}</span>`:''}</dd></div>`:''}
  ${sv.length?`<div><dt>Service</dt><dd>${tags(sv)}</dd></div>`:''}
@@ -341,7 +363,7 @@ function startForm(p,pre){stopPick();view={m:'form'};draft=p?{...p}:{id:'o'+Date
  const grp=g=>PROD.filter(x=>x.g===g).map(x=>chip(x,draft.produkte.includes(x.id),'prod')).join('');
  const cnt=g=>PROD.filter(x=>x.g===g&&draft.produkte.includes(x.id)).length;
  const groups=PGROUPS.map((g,i)=>`<details class="pg" ${cnt(g)||(!p&&i<2)?'open':''}><summary>${esc(g)} <span class="pc" data-g="${esc(g)}">${cnt(g)?cnt(g)+' gewählt':''}</span></summary><div class="pchips">${grp(g)}</div></details>`).join('');
- side.innerHTML=formShell(p?'Ort bearbeiten':(tipFrom?'Tipp als Ort anlegen':'Neuen Ort eintragen'),'Felder mit * sind nötig.',`
+ sc.innerHTML=formShell(p?'Ort bearbeiten':(tipFrom?'Tipp als Ort anlegen':'Neuen Ort eintragen'),'Felder mit * sind nötig.',`
  <label>Name *<input name="name" required maxlength="80" placeholder="z. B. Eierhäusle Familie Huber"></label>
  <label>Art *<select name="typ">${opts}</select></label>
  <label>Ort / Ortsteil *<input name="ort" list="orte" required maxlength="60" placeholder="z. B. Fessenheim"><datalist id="orte">${orteOpts()}</datalist></label>
@@ -375,7 +397,7 @@ function renderZeiten(){const el=$('#zeiten');if(!el)return;
 function startTip(about){stopPick();view={m:'tip'};removeDraftMk();
  draft={typ:about?.typ||'',name:about?.name||'',ort:about?.ort||'',beschreibung:about?`Korrektur zu „${about.name}“: `:'',von:'',kontakt:'',website:''};
  const opts=`<option value="">Weiß nicht</option>`+CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
- side.innerHTML=formShell(about?'Fehler melden':'Tipp geben',about?'Was stimmt nicht? Wir prüfen es und korrigieren den Eintrag.':'Du kennst einen Hofladen, Automaten oder Dorfladen, der fehlt? Erzähl uns davon. Wir prüfen den Tipp und tragen ihn ein.',`
+ sc.innerHTML=formShell(about?'Fehler melden':'Tipp geben',about?'Was stimmt nicht? Wir prüfen es und korrigieren den Eintrag.':'Du kennst einen Hofladen, Automaten oder Dorfladen, der fehlt? Erzähl uns davon. Wir prüfen den Tipp und tragen ihn ein.',`
  <label>Was ist es?<select name="typ">${opts}</select></label>
  <label>Name (falls bekannt)<input name="name" maxlength="80" placeholder="z. B. Eierautomat Familie Huber"></label>
  <label>Ort / Ortsteil *<input name="ort" list="orte" required maxlength="60" placeholder="z. B. Fessenheim"><datalist id="orte">${orteOpts()}</datalist></label>
@@ -393,7 +415,7 @@ function setDraftPos(la,lo){draft.lat=+la.toFixed(6);draft.lng=+lo.toFixed(6);
 function removeDraftMk(){if(draftMk){draftMk.remove();draftMk=null}}
 function startPick(){picking=true;$('#hint').style.display='block';$('#map').style.cursor='crosshair';if(mob())openSide(false)}
 function stopPick(){picking=false;$('#hint').style.display='none';$('#map').style.cursor=''}
-map.on('click',e=>{if(!picking)return;stopPick();setDraftPos(e.latlng.lat,e.latlng.lng);openSide(true)});
+map.on('click',e=>{if(!picking){if(mob()&&!['form','tip'].includes(view.m))openSide(false);return}stopPick();setDraftPos(e.latlng.lat,e.latlng.lng);openSide(true)});
 const busy=(on,t)=>{const btn=$('#f [type=submit]');if(btn){btn.disabled=on;if(t)btn.textContent=t}};
 
 async function save(){const f=$('#f');
@@ -436,7 +458,7 @@ $('#dlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').style.dis
 
 /* ---- Tipps (nur Ersteller) ---- */
 async function loadTips(){if(!sb||!admin){tips=[];return}const {data,error}=await sb.from('tipps').select('*').order('erstellt',{ascending:false});if(!error)tips=data||[]}
-function renderTips(){side.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><h2>Tipps</h2><p class="muted" style="margin:4px 0 0">${tips.length?'Von Besuchern gemeldet. Übernimm sie als Ort oder lösche sie.':'Gerade keine neuen Tipps.'}</p></div>`+
+function renderTips(){sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><h2>Tipps</h2><p class="muted" style="margin:4px 0 0">${tips.length?'Von Besuchern gemeldet. Übernimm sie als Ort oder lösche sie.':'Gerade keine neuen Tipps.'}</p></div>`+
  tips.map(t=>{const c=CAT[t.typ];return `<div class="tip"><p class="muted">${esc(fmtDate(t.erstellt))}${c?' · '+esc(c.n):''}</p><h3>${esc(t.name||'Ohne Namen')} <span class="muted">in ${esc(t.ort||'?')}</span></h3><p class="pre">${esc(t.beschreibung)}</p>${t.von||t.kontakt?`<p class="muted">Von ${esc([t.von,t.kontakt].filter(Boolean).join(' · '))}</p>`:''}<div class="row"><button class="btn pri" data-a="tipuse" data-t="${esc(t.id)}">Als Ort anlegen</button>${t.lat!=null?`<button class="btn" data-a="tipmap" data-t="${esc(t.id)}">Auf Karte</button>`:''}<button class="btn ghost danger" data-a="tipdel" data-t="${esc(t.id)}">Löschen</button></div></div>`}).join('')}
 async function tipAction(a,id){const t=tips.find(x=>String(x.id)===id);if(!t)return;
  if(a==='tipmap'){map.setView([t.lat,t.lng],16);if(mob())openSide(false);return}
@@ -445,7 +467,7 @@ async function tipAction(a,id){const t=tips.find(x=>String(x.id)===id);if(!t)ret
   startForm(null,{typ:t.typ||'hofladen',name:t.name||'',ort:t.ort||'',angebot:t.beschreibung||'',lat:t.lat??undefined,lng:t.lng??undefined,hinweis:''})}}
 
 /* ---- Login ---- */
-function renderLogin(){side.innerHTML=`<button class="back" data-a="list">‹ Zurück</button><div class="sec" style="padding-top:6px"><h2>Ersteller-Login</h2><p class="muted" style="margin:4px 0 14px">Nur für die Betreiberin der Karte. Alle anderen brauchen keine Anmeldung.</p>
+function renderLogin(){sc.innerHTML=`<button class="back" data-a="list">‹ Zurück</button><div class="sec" style="padding-top:6px"><h2>Ersteller-Login</h2><p class="muted" style="margin:4px 0 14px">Nur für die Betreiberin der Karte. Alle anderen brauchen keine Anmeldung.</p>
  <form id="lf" novalidate><label>E-Mail<input name="email" type="email" autocomplete="username" required></label><label>Passwort<input name="pw" type="password" autocomplete="current-password" required></label><div class="row"><button class="btn pri" type="submit">Anmelden</button></div></form></div>`;
  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,btn=fm.querySelector('button');btn.disabled=true;btn.textContent='Prüft …';
   const {error}=await sb.auth.signInWithPassword({email:fm.email.value.trim(),password:fm.pw.value});
@@ -462,14 +484,14 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function appUrl(){return location.href.split('#')[0].split('?')[0]}
 function renderShare(){const url=appUrl();let qr='';try{const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
- side.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><h2>Teilen &amp; installieren</h2>
+ sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><h2>Teilen &amp; installieren</h2>
  <h3 class="sub">Mit anderen teilen</h3><p class="muted">Schick den Link weiter oder lass den QR-Code scannen, zum Beispiel auf einem Aushang im Dorfladen.</p>
  <div class="qr">${qr}</div><p class="url">${esc(url)}</p>
  <div class="row">${navigator.share?`<button class="btn pri" data-a="nshare">Teilen …</button>`:''}<button class="btn" data-a="copy">Link kopieren</button></div>
  <h3 class="sub">Aufs Handy holen</h3>
  ${standalone?`<p class="muted">Die App ist auf diesem Gerät installiert.</p>`:installEv?`<p class="muted">Installiere die Karte als App auf deinem Startbildschirm.</p><div class="row"><button class="btn pri" data-a="install">App installieren</button></div>`:isIOS?`<p class="muted">Auf dem iPhone in Safari: unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil), dann „Zum Home-Bildschirm“.</p>`:`<p class="muted">Auf Android in Chrome: oben rechts das Menü (drei Punkte) öffnen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>`}</div>`}
 async function shareAction(a){const url=appUrl();
- if(a==='nshare'){try{await navigator.share({title:'Regional im Donau-Ries',text:'Hofläden, Automaten und Dorfläden im Donau-Ries auf einer Karte',url})}catch(e){}}
+ if(a==='nshare'){try{await navigator.share({title:'Wo gibt’s – Regional im Donau-Ries',text:'Wo gibt’s? Hofläden, Automaten und Dorfläden im Donau-Ries auf einer Karte',url})}catch(e){}}
  if(a==='copy'){try{await navigator.clipboard.writeText(url);toast('Link kopiert.')}catch(e){toast(url)}}
  if(a==='install'&&installEv){installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;render()}}
 
@@ -494,7 +516,7 @@ function cachePlaces(){try{localStorage.setItem('rdr-orte',JSON.stringify(places
 async function loadPlaces(){
  if(sb){const {data,error}=await sb.from('orte').select('*');if(!error){setPlaces(data);cachePlaces();return}}
  try{const c=JSON.parse(localStorage.getItem('rdr-orte')||'null');if(c&&c.length){setPlaces(c);if(sb)toast('Offline: zeige zuletzt geladene Orte.');return}}catch(e){}
- try{const r=await fetch('orte.json');setPlaces(await r.json())}catch(e){side.innerHTML=`<div class="empty"><h3>Keine Verbindung</h3><p class="muted">Die Orte konnten nicht geladen werden.</p></div>`}}
+ try{const r=await fetch('orte.json');setPlaces(await r.json())}catch(e){sc.innerHTML=`<div class="empty"><h3>Keine Verbindung</h3><p class="muted">Die Orte konnten nicht geladen werden.</p></div>`}}
 render();loadPlaces();
 if(sb){refreshAuth();sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){admin=false;user=null;render()}})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!['form','tip'].includes(view.m)){loadPlaces();if(admin)loadTips().then(render)}});
