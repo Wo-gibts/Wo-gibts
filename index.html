@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wo gibt’s – Regional im Donau-Ries</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f5a32">
+<meta name="theme-color" content="#fff7e6">
 <meta name="description" content="Wo gibt’s: Hofläden, Verkaufsautomaten, Dorfläden und Dorfladenboxen im Landkreis Donau-Ries auf einer Karte.">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wo gibt’s"><meta name="application-name" content="Wo gibt’s">
 <meta name="color-scheme" content="only light">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{color-scheme:only light;--bg:light-dark(#fbf7ee,#14201a);--panel:light-dark(#fff,#1b2a22);--ink:light-dark(#1d2a22,#eef2ea);--mute:light-dark(#5f6b62,#a9b5ab);--line:light-dark(#e3dccb,#2c3d33);--green:light-dark(#1f5a32,#7fc28f);--top:#1f5a32;--acc:#d8452b;--land:light-dark(#f4ecd6,#22362a);--out:light-dark(#e6e2d6,#18241d);--sea:light-dark(#f1eee5,#1a241e);--mapbg:light-dark(#f1eee5,#1a241e)}
 
@@ -78,7 +78,7 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
 @media(max-width:600px){header{padding-block:8px}header h1{font-size:26px}header p{font-size:13px}header p .x{display:none}header svg{width:30px;height:30px}}
 </style>
 <div id="app">
-<header>
+<header><svg class="hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C60 26 110 30 170 40s120 2 170-12 60 0 60 0V60H0z" fill="#cfe4b8"/><path d="M0 52c70-14 140-10 210 0s130 4 190-8V60H0z" fill="#b6d69c"/></svg>
   <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 3c-6.6 0-12 5.2-12 11.7C7 23.5 19 35 19 35s12-11.5 12-20.3C31 8.2 25.6 3 19 3z" fill="#d8452b"/><path d="M12.5 17.5 19 11l6.5 6.5V24h-13z" fill="#fff"/><rect x="17" y="19" width="4" height="5" fill="#d8452b"/></svg>
   <div><h1>Wo gibt’s<span class="q">?</span></h1><p>Regional im Donau-Ries<span class="x"> · Hofläden, Automaten &amp; Dorfläden</span></p></div>
   <span id="count"></span>
@@ -101,7 +101,7 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
 @media(max-width:820px){#listBtn{display:block}}
 </style>
 <div id="bar">
-  <input id="q" type="search" placeholder="Suchen: Ort, Eier, Kuchen, Wurst …" aria-label="Suchen">
+  <div class="qwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Was suchst du? Eier, Kuchen, Wurst …" aria-label="Suchen"></div>
   <button class="btn" id="listBtn">Liste</button>
   <button class="btn" id="editBtn" hidden aria-pressed="false">Bearbeiten</button>
   <button class="btn pri" id="addBtn">Tipp geben</button>
@@ -174,6 +174,69 @@ form textarea{min-height:90px;resize:vertical}
 <div id="toast" role="status"></div>
 <div id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlgT" style="font-size:24px"></h3><p id="dlgP" class="muted"></p><div class="row"><button class="btn ghost" id="dlgNo">Abbrechen</button><button class="btn pri" id="dlgYes">Löschen</button></div></div></div>
 
+<style>
+/* ===== Freundliches Design ===== */
+:root{--bg:#fbf6ec;--panel:#fffdf8;--ink:#283229;--mute:#6f776c;--line:#eee5d3;--green:#2f6b3c;--top:#2f6b3c;--acc:#e4572e;--soft:#f4eedf;--sh:0 2px 10px rgba(80,60,20,.08),0 1px 2px rgba(80,60,20,.06)}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+header{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff7e6 0%,#f3f7e8 100%);color:var(--green);padding:12px 16px 22px;border-bottom:0}
+header .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:26px;pointer-events:none}
+header>*{position:relative}
+header h1{font-size:34px;color:#24532f}header h1 .q{color:var(--acc)}
+header p{color:#5b6b4f;font-weight:600;opacity:1}
+#count{color:#5b6b4f;font-weight:700}
+.hbtn{background:#fff;border:1px solid #e6dcc4;color:#24532f;box-shadow:var(--sh);border-radius:14px}
+body.editing header{background:linear-gradient(180deg,#fff3c4 0%,#fdf0cc 100%)}
+#bar{background:var(--bg);border-bottom:0;padding:10px 12px 8px;gap:8px}
+.qwrap{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px;box-shadow:var(--sh);color:var(--mute)}
+.qwrap:focus-within{border-color:#b9cfa6;outline:3px solid #dbe9cd}
+#q{border:0;background:none;box-shadow:none;padding:8px 0;min-height:46px;flex:1;outline:none}
+@media(max-width:600px){.qwrap{flex-basis:100%}}
+.btn{border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);font-weight:700;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(228,87,46,.28)}
+.btn.ghost{box-shadow:none;background:none;border-color:transparent}
+.btn.danger{color:#c0392b}
+.chip{background:#fff;border:1px solid var(--line);box-shadow:var(--sh);font-weight:600;min-height:38px;padding:4px 14px 4px 10px}
+.chip[aria-pressed=false]{opacity:.5;box-shadow:none}
+#main{background:var(--bg)}
+#map{border-radius:0}
+@media(min-width:821px){#main{padding:0 12px 12px;gap:12px}#map{border-radius:18px;box-shadow:var(--sh);overflow:hidden}#side{border:0;border-radius:18px;box-shadow:var(--sh)}}
+#side{background:var(--panel)}
+@media(max-width:820px){#side{border-radius:24px 24px 0 0;box-shadow:0 -6px 30px rgba(60,40,10,.18);border-top:0}#side.full{border-radius:0}#grab{background:var(--panel)}}
+.sec h2{font-size:26px;color:#24532f}
+.item{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;gap:0 12px;align-items:center;margin:0 12px 10px;width:calc(100% - 24px);padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--sh)}
+.item:hover{background:#fffaf0}
+.item .bub{grid-row:1/4}
+.item b{font-size:17px;font-weight:800}
+.item span{grid-column:2;font-size:14px}
+.item em{grid-column:2;font-style:normal;font-size:16px;letter-spacing:2px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.bub svg{margin:0!important}
+.bub.big{width:64px;height:64px;border-radius:20px;flex:none}
+.hero{display:flex;align-items:center;gap:14px;margin:8px 12px 0;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--c) 10%,#fff)}
+.hero h2{font-size:28px;margin-top:6px;color:var(--ink)}
+.badge{border-radius:99px;font-size:12px;padding:3px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.acts .btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+dl.cards{gap:10px}
+dl.cards>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
+dl.cards dt{font-size:13px;text-transform:none;color:var(--green);font-weight:800;margin-bottom:4px}
+.tag{background:var(--soft);border-radius:99px;font-weight:600}
+.back{color:var(--green);font-weight:800}
+.empty h3{color:#24532f}
+.tipbox{border-radius:16px;box-shadow:var(--sh)}
+form input,form select,form textarea{border-radius:12px;background:#fff}
+fieldset{border-radius:16px;background:#fff}
+.pchip{background:#fff;box-shadow:var(--sh)}
+.pchip[aria-pressed=true]{background:#2f6b3c;border-color:#2f6b3c}
+.foot{border-top:0}
+#toast{border-radius:16px;background:#283229;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#hint{background:#283229;color:#fff}
+.leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:14px!important;overflow:hidden}
+.leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;color:#283229!important}
+#mapload{border-radius:99px;box-shadow:var(--sh)}
+@media(max-width:600px){header{padding:10px 14px 20px}header h1{font-size:28px}}
+</style>
 <script src="lib/leaflet.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -206,7 +269,7 @@ map.attributionControl.setPrefix(false).addAttribution('Kartendaten © <a href="
 const ll=r=>r.map(([x,y])=>[y,x]);
 const polyLL=(g,t)=>t==='MultiPolygon'?g.map(p=>p.map(ll)):g.map(ll);
 const isDark=()=>false; /* immer helle Karte mit dunkler Schrift, auf allen Geräten gleich */
-const PAL={l:{bg:'#f1eee5',W:'#d3e5c4',A:'#a8d2ec',R:'#e6ddcd',F:'#ece2c8',I:'#e2dce6',wl:'#86bde0',rl:'#a09a8e',cs:'#cbc2ad',n:'#fff',u:'#fff',t:'#fff',s:'#f8e6a2',p:'#f4c872',m:'#ea9467'},
+const PAL={l:{bg:'#f5f0e3',W:'#cfe6bd',A:'#a6d5ef',R:'#ece1cc',F:'#efe3c6',I:'#e6dfe6',wl:'#86bde0',rl:'#a09a8e',cs:'#cbc2ad',n:'#fff',u:'#fff',t:'#fff',s:'#f8e6a2',p:'#f4c872',m:'#ea9467'},
  d:{bg:'#1a241e',W:'#213428',A:'#1e3a4e',R:'#2b332d',F:'#2c3229',I:'#2e2c34',wl:'#3d79a0',rl:'#6e6a62',cs:'#0f1612',n:'#3f4b43',u:'#465249',t:'#525e55',s:'#706635',p:'#7d5e2e',m:'#8c4f33'}};
 /* Vektordaten aus OpenStreetMap: Straßen, Ortsflächen, Wald, Gewässer */
 let F=null,G=null;const GN=96;
@@ -347,8 +410,8 @@ function footer(){return `<div class="foot">${sb?'':`<p class="muted">Demo-Modus
 function renderList(){const v=visible().sort((a,b)=>(a.ort||'').localeCompare(b.ort||'','de')||(a.name||'').localeCompare(b.name||'','de'));
  const tipBox=admin?`<button class="tipbox" data-a="tips"><b>${tips.length} ${tips.length===1?'neuer Tipp':'neue Tipps'}</b><span>Ansehen und als Ort übernehmen ›</span></button>`:'';
  if(!places.length){sc.innerHTML=tipBox+`<div class="empty"><h3>Noch keine Orte</h3><p class="muted">${isEdit()?'Trag den ersten Ort ein.':'Kennst du einen Hofladen, Automaten oder Dorfladen? Schick uns einen Tipp.'}</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="add">${isEdit()?'+ Ersten Ort eintragen':'Tipp geben'}</button></div></div>`+footer();return}
- sc.innerHTML=tipBox+`<div class="sec" style="padding-bottom:8px"><h2>${v.length===places.length?'Alle Orte':v.length+' Treffer'}</h2><p class="muted">Antippen für Adresse und Angebot</p></div>`+
- (v.length?v.map(p=>`<button class="item" data-id="${esc(p.id)}">${pinSvg(CAT[p.typ]||CAT.sonst,14,18)}<b>${esc(p.name)}</b><span>${esc(p.ort||'')}${arr(p.produkte).length?' · '+esc(arr(p.produkte).map(x=>PRODM[x]?.n).filter(Boolean).slice(0,4).join(', ')):(p.angebot?' · '+esc(p.angebot.split('\n')[0]):'')}</span></button>`).join(''):`<p class="sec muted">Nichts gefunden. Probier einen anderen Suchbegriff oder schalte weitere Kategorien ein.</p>`)
+ sc.innerHTML=tipBox+`<div class="sec" style="padding-bottom:8px"><h2>${v.length===places.length?'Alle Orte':v.length+' Treffer'}</h2><p class="muted">${v.length===places.length?places.length+' Orte im Donau-Ries. Antippen für Adresse, Angebot und Route.':'Antippen für Adresse, Angebot und Route.'}</p></div>`+
+ (v.length?v.map(p=>{const c=CAT[p.typ]||CAT.sonst,pr=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean);return `<button class="item" data-id="${esc(p.id)}"><i class="bub" style="--c:${c.c}">${pinSvg(c,22,28)}</i><b>${esc(p.name)}</b><span>${esc(p.ort||'')} · ${esc(c.n)}</span>${pr.length?`<em aria-hidden="true">${pr.slice(0,8).map(x=>x.i).join(' ')}${pr.length>8?' …':''}</em>`:''}</button>`}).join(''):`<p class="sec muted">Nichts gefunden. Probier einen anderen Suchbegriff oder schalte weitere Kategorien ein.</p>`)
  +`<div class="sec"><p class="muted">Fehlt etwas oder hat sich etwas geändert?</p><div class="row" style="margin-top:6px"><button class="btn" data-a="tip">Tipp geben</button></div></div>`+footer()}
 
 function renderDetail(){const p=places.find(x=>x.id===view.id);if(!p){view={m:'list'};return render()}
@@ -356,9 +419,10 @@ function renderDetail(){const p=places.find(x=>x.id===view.id);if(!p){view={m:'l
  const all=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean),pr=all.filter(x=>x.g!=='Service'),sv=all.filter(x=>x.g==='Service'),pay=arr(p.bezahlarten).map(x=>PAYM[x]).filter(Boolean),z=zeitenOf(p);
  const tags=l=>`<div class="tags">${l.map(x=>`<span class="tag"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</span>`).join('')}</div>`;
  const hin=p.hinweis?linkify(p.hinweis):'';
- sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2 style="margin-top:8px;font-size:32px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc(p.adresse&&p.ort&&p.adresse.includes(p.ort)?p.adresse:[p.adresse,p.ort].filter(Boolean).join(', '))}</p>
- <div class="row"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving" target="_blank" rel="noopener">Route in Google Maps</a></div>
- <dl>${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${linkify(p.angebot)}</span>`:''}</dd></div>`:''}
+ const txt=(p.hinweis||'')+' '+(p.angebot||''),tel=(txt.match(/\+?\d[\d ()\/-]{5,}\d/)||[])[0],web=(txt.match(/https?:\/\/[^\s<]+|www\.[^\s<]+/)||[])[0];
+ sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="hero" style="--c:${c.c}"><i class="bub big">${pinSvg(c,34,43)}</i><div><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2>${esc(p.name)}</h2></div></div><div class="sec" style="padding-top:4px"><p class="muted" style="margin:4px 0 0">${esc(p.adresse&&p.ort&&p.adresse.includes(p.ort)?p.adresse:[p.adresse,p.ort].filter(Boolean).join(', '))}</p>
+ <div class="acts"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving" target="_blank" rel="noopener">🧭 Route in Google Maps</a>${tel?`<a class="btn" href="tel:${tel.replace(/[^\d+]/g,'')}">📞 Anrufen</a>`:''}${web?`<a class="btn" href="${esc((web.startsWith('http')?web:'https://'+web).replace(/[.,;)]+$/,''))}" target="_blank" rel="noopener">🌐 Webseite</a>`:''}</div>
+ <dl class="cards">${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${linkify(p.angebot)}</span>`:''}</dd></div>`:''}
  ${sv.length?`<div><dt>Service</dt><dd>${tags(sv)}</dd></div>`:''}
  ${z?`<div><dt>Wann geöffnet?</dt><dd>${esc(z)}</dd></div>`:''}
  ${pay.length?`<div><dt>Bezahlung</dt><dd>${tags(pay)}</dd></div>`:(p.bezahlung?`<div><dt>Bezahlung</dt><dd>${esc(p.bezahlung)}</dd></div>`:'')}
