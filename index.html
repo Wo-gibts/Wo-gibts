@@ -48,6 +48,10 @@ body.editing header{background:#5a4500}
 fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0}
 legend{font-size:14px;font-weight:600;padding:0 4px}
 .flab{font-size:13px;color:var(--mute);margin:6px 0 6px;font-weight:600}
+.pg{border-top:1px solid var(--line);padding:4px 0}.pg:first-of-type{border-top:0}
+.pg summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+.pc{font-weight:500;font-size:13px;color:var(--green)}
+.pg .pchips{padding:2px 0 10px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
 .pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
 .pchip span{font-size:18px;line-height:1}
@@ -249,15 +253,8 @@ $('#chips').addEventListener('click',e=>{const t=e.target.closest('.chip');if(!t
  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',active.has(x.dataset.c)));render()});
 $('#q').addEventListener('input',render);
 /* ---- Angebot, Bezahlung, Öffnungszeiten ---- */
-const PROD=[
- {g:'Lebensmittel',id:'eier',i:'🥚',n:'Eier'},{g:'Lebensmittel',id:'milch',i:'🥛',n:'Milch'},{g:'Lebensmittel',id:'kaese',i:'🧀',n:'Käse & Joghurt'},
- {g:'Lebensmittel',id:'fleisch',i:'🥩',n:'Fleisch & Wurst'},{g:'Lebensmittel',id:'fisch',i:'🐟',n:'Fisch'},{g:'Lebensmittel',id:'brot',i:'🍞',n:'Brot & Backwaren'},
- {g:'Lebensmittel',id:'kuchen',i:'🍰',n:'Kuchen'},{g:'Lebensmittel',id:'nudeln',i:'🍝',n:'Nudeln'},{g:'Lebensmittel',id:'kartoffeln',i:'🥔',n:'Kartoffeln'},
- {g:'Lebensmittel',id:'gemuese',i:'🥕',n:'Obst & Gemüse'},{g:'Lebensmittel',id:'honig',i:'🍯',n:'Honig'},{g:'Lebensmittel',id:'mehl',i:'🌾',n:'Mehl & Getreide'},
- {g:'Lebensmittel',id:'eingemachtes',i:'🫙',n:'Marmelade & Eingemachtes'},{g:'Lebensmittel',id:'fertig',i:'🍲',n:'Fertiggerichte'},{g:'Lebensmittel',id:'getraenke',i:'🧃',n:'Säfte & Getränke'},
- {g:'Lebensmittel',id:'alkohol',i:'🍺',n:'Bier, Wein & Schnaps'},{g:'Lebensmittel',id:'eis',i:'🍦',n:'Eis'},
- {g:'Mehr',id:'bedarf',i:'🛒',n:'Täglicher Bedarf'},{g:'Mehr',id:'hygiene',i:'🧼',n:'Hygiene & Seifen'},{g:'Mehr',id:'deko',i:'🕯️',n:'Deko'},
- {g:'Mehr',id:'geschenke',i:'🎁',n:'Geschenkartikel'},{g:'Mehr',id:'blumen',i:'💐',n:'Blumen & Pflanzen'}];
+const PROD=[{"g":"Milch & Eier","id":"eier","i":"🥚","n":"Eier"},{"g":"Milch & Eier","id":"milch","i":"🥛","n":"Milch"},{"g":"Milch & Eier","id":"kaese","i":"🧀","n":"Käse"},{"g":"Milch & Eier","id":"joghurt","i":"🥣","n":"Joghurt & Quark"},{"g":"Milch & Eier","id":"butter","i":"🧈","n":"Butter"},{"g":"Fleisch & Fisch","id":"fleisch","i":"🥩","n":"Frischfleisch"},{"g":"Fleisch & Fisch","id":"wurst","i":"🌭","n":"Wurst & Schinken"},{"g":"Fleisch & Fisch","id":"gefluegel","i":"🍗","n":"Geflügel"},{"g":"Fleisch & Fisch","id":"wild","i":"🦌","n":"Wild"},{"g":"Fleisch & Fisch","id":"lamm","i":"🐑","n":"Lamm"},{"g":"Fleisch & Fisch","id":"fisch","i":"🐟","n":"Fisch"},{"g":"Backwaren","id":"brot","i":"🍞","n":"Brot & Semmeln"},{"g":"Backwaren","id":"gebaeck","i":"🥨","n":"Brezen & Gebäck"},{"g":"Backwaren","id":"kuchen","i":"🍰","n":"Kuchen & Torten"},{"g":"Backwaren","id":"semmeln","i":"🥪","n":"Belegte Semmeln"},{"g":"Obst & Gemüse","id":"obst","i":"🍎","n":"Obst"},{"g":"Obst & Gemüse","id":"beeren","i":"🍓","n":"Beeren"},{"g":"Obst & Gemüse","id":"gemuese","i":"🥕","n":"Gemüse"},{"g":"Obst & Gemüse","id":"kartoffeln","i":"🥔","n":"Kartoffeln"},{"g":"Obst & Gemüse","id":"spargel","i":"🌱","n":"Spargel"},{"g":"Obst & Gemüse","id":"salat","i":"🥬","n":"Salat & Kräuter"},{"g":"Vorrat & Süßes","id":"nudeln","i":"🍝","n":"Nudeln & Spätzle"},{"g":"Vorrat & Süßes","id":"mehl","i":"🌾","n":"Mehl & Getreide"},{"g":"Vorrat & Süßes","id":"honig","i":"🍯","n":"Honig"},{"g":"Vorrat & Süßes","id":"eingemachtes","i":"🫙","n":"Marmelade & Eingemachtes"},{"g":"Vorrat & Süßes","id":"oel","i":"🫒","n":"Öle & Essig"},{"g":"Vorrat & Süßes","id":"gewuerze","i":"🧂","n":"Gewürze"},{"g":"Vorrat & Süßes","id":"nuesse","i":"🥜","n":"Nüsse & Trockenobst"},{"g":"Vorrat & Süßes","id":"suesses","i":"🍫","n":"Süßes & Schokolade"},{"g":"Vorrat & Süßes","id":"snacks","i":"🍿","n":"Snacks"},{"g":"Vorrat & Süßes","id":"fertig","i":"🍲","n":"Fertiggerichte & Suppen"},{"g":"Vorrat & Süßes","id":"tk","i":"🧊","n":"Tiefkühlware"},{"g":"Vorrat & Süßes","id":"eis","i":"🍦","n":"Eis"},{"g":"Getränke","id":"getraenke","i":"🧃","n":"Säfte"},{"g":"Getränke","id":"wasser","i":"💧","n":"Wasser & Limo"},{"g":"Getränke","id":"kaffee","i":"🫖","n":"Kaffee & Tee"},{"g":"Getränke","id":"bier","i":"🍺","n":"Bier"},{"g":"Getränke","id":"wein","i":"🍷","n":"Wein"},{"g":"Getränke","id":"alkohol","i":"🥃","n":"Schnaps & Likör"},{"g":"Haushalt & Geschenke","id":"bedarf","i":"🛒","n":"Täglicher Bedarf"},{"g":"Haushalt & Geschenke","id":"hygiene","i":"🧴","n":"Drogerie & Hygiene"},{"g":"Haushalt & Geschenke","id":"seife","i":"🧼","n":"Seifen & Naturkosmetik"},{"g":"Haushalt & Geschenke","id":"nachfuell","i":"♻️","n":"Nachfüllstation"},{"g":"Haushalt & Geschenke","id":"schreib","i":"✏️","n":"Schreibwaren & Zeitschriften"},{"g":"Haushalt & Geschenke","id":"tabak","i":"🚬","n":"Tabakwaren"},{"g":"Haushalt & Geschenke","id":"deko","i":"🕯️","n":"Deko"},{"g":"Haushalt & Geschenke","id":"geschenke","i":"🎁","n":"Geschenkartikel"},{"g":"Haushalt & Geschenke","id":"koerbe","i":"🧺","n":"Geschenkkörbe"},{"g":"Haushalt & Geschenke","id":"gutscheine","i":"🎟️","n":"Gutscheine"},{"g":"Haushalt & Geschenke","id":"blumen","i":"💐","n":"Blumen & Pflanzen"},{"g":"Haushalt & Geschenke","id":"holz","i":"🪵","n":"Brennholz"},{"g":"Haushalt & Geschenke","id":"tier","i":"🐾","n":"Tierfutter"},{"g":"Service","id":"cafe","i":"☕","n":"Café"},{"g":"Service","id":"fruehstueck","i":"🥐","n":"Frühstück"},{"g":"Service","id":"heiss","i":"🔥","n":"Heiße Theke"},{"g":"Service","id":"mittag","i":"🍽️","n":"Mittagstisch"},{"g":"Service","id":"post","i":"📮","n":"Poststelle"},{"g":"Service","id":"liefer","i":"🚚","n":"Lieferservice"},{"g":"Service","id":"bestell","i":"📱","n":"Bestellservice"},{"g":"Service","id":"party","i":"🎉","n":"Partyservice"},{"g":"Service","id":"geld","i":"🏧","n":"Bargeld abheben"},{"g":"Service","id":"lotto","i":"🍀","n":"Lotto"},{"g":"Service","id":"treff","i":"💬","n":"Treffpunkt & Sitzplätze"},{"g":"Service","id":"bio","i":"🌿","n":"Bio-Angebot"},{"g":"Service","id":"park","i":"🅿️","n":"Parkplatz"}];
+const PGROUPS=["Milch & Eier", "Fleisch & Fisch", "Backwaren", "Obst & Gemüse", "Vorrat & Süßes", "Getränke", "Haushalt & Geschenke", "Service"];
 const PRODM=Object.fromEntries(PROD.map(x=>[x.id,x]));
 const PAY=[{id:'bar',i:'💶',n:'Bargeld'},{id:'karte',i:'💳',n:'Kartenzahlung'},{id:'vertrauen',i:'🤝',n:'Kasse des Vertrauens'}];
 const PAYM=Object.fromEntries(PAY.map(x=>[x.id,x]));
@@ -269,6 +266,9 @@ function planText(plan){if(!plan)return'';const key=d=>(plan[d]||[]).filter(r=>r
  const out=[];let i=0;while(i<7){const k=key(DAYS[i][0]);let j=i;while(j+1<7&&key(DAYS[j+1][0])===k)j++;
   if(k)out.push((j>i?(j===i+1?DAYS[i][1]+', '+DAYS[j][1]:DAYS[i][1]+'–'+DAYS[j][1]):DAYS[i][1])+' '+k+' Uhr');i=j+1}
  return out.join('\n')}
+function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)|([\w.+-]+@[\w-]+\.[\w.-]+)|(\+?\d[\d ()\/-]{5,}\d)/g,(m,u,e,ph)=>{
+ if(u){const href=u.startsWith('http')?u:'https://'+u;return `<a href="${href.replace(/[.,;)]+$/,'')}" target="_blank" rel="noopener">${u}</a>`}
+ if(e)return `<a href="mailto:${e}">${e}</a>`;const d=ph.replace(/[^\d+]/g,'');return d.length>=6?`<a href="tel:${d}">${ph}</a>`:ph})}
 const zeitenOf=p=>ALWAYS.includes(p.typ)||p.rund?'Rund um die Uhr':(p.zeiten||'');
 const chip=(x,on,a)=>`<button type="button" class="pchip" data-a="${a}" data-v="${x.id}" aria-pressed="${on}"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</button>`;
 const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filter(p=>active.has(p.typ in CAT?p.typ:'sonst')&&(!q||[p.name,p.ort,p.adresse,p.angebot,CAT[p.typ]?.n,...arr(p.produkte).map(x=>PRODM[x]?.n)].join(' ').toLowerCase().includes(q)))};
@@ -309,12 +309,13 @@ function renderList(){const v=visible().sort((a,b)=>(a.ort||'').localeCompare(b.
 
 function renderDetail(){const p=places.find(x=>x.id===view.id);if(!p){view={m:'list'};return render()}
  const c=CAT[p.typ]||CAT.sonst,dest=`${p.lat},${p.lng}`;
- const pr=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean),pay=arr(p.bezahlarten).map(x=>PAYM[x]).filter(Boolean),z=zeitenOf(p);
+ const all=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean),pr=all.filter(x=>x.g!=='Service'),sv=all.filter(x=>x.g==='Service'),pay=arr(p.bezahlarten).map(x=>PAYM[x]).filter(Boolean),z=zeitenOf(p);
  const tags=l=>`<div class="tags">${l.map(x=>`<span class="tag"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</span>`).join('')}</div>`;
- const hin=p.hinweis?esc(p.hinweis).replace(/https:\/\/[^\s<]+/g,m=>`<a href="${m}" target="_blank" rel="noopener">${m}</a>`):'';
- side.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2 style="margin-top:8px;font-size:32px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc([p.adresse,p.ort].filter(Boolean).join(', '))}</p>
+ const hin=p.hinweis?linkify(p.hinweis):'';
+ side.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2 style="margin-top:8px;font-size:32px">${esc(p.name)}</h2><p class="muted" style="margin:4px 0 0">${esc(p.adresse&&p.ort&&p.adresse.includes(p.ort)?p.adresse:[p.adresse,p.ort].filter(Boolean).join(', '))}</p>
  <div class="row"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving" target="_blank" rel="noopener">Route in Google Maps</a></div>
- <dl>${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${esc(p.angebot)}</span>`:''}</dd></div>`:''}
+ <dl>${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${linkify(p.angebot)}</span>`:''}</dd></div>`:''}
+ ${sv.length?`<div><dt>Service</dt><dd>${tags(sv)}</dd></div>`:''}
  ${z?`<div><dt>Wann geöffnet?</dt><dd>${esc(z)}</dd></div>`:''}
  ${pay.length?`<div><dt>Bezahlung</dt><dd>${tags(pay)}</dd></div>`:(p.bezahlung?`<div><dt>Bezahlung</dt><dd>${esc(p.bezahlung)}</dd></div>`:'')}
  ${hin?`<div><dt>Hinweis</dt><dd>${hin}</dd></div>`:''}</dl>
@@ -338,19 +339,21 @@ function startForm(p,pre){stopPick();view={m:'form'};draft=p?{...p}:{id:'o'+Date
  removeDraftMk();if(typeof draft.lat==='number')setDraftPos(draft.lat,draft.lng);
  const opts=CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
  const grp=g=>PROD.filter(x=>x.g===g).map(x=>chip(x,draft.produkte.includes(x.id),'prod')).join('');
+ const cnt=g=>PROD.filter(x=>x.g===g&&draft.produkte.includes(x.id)).length;
+ const groups=PGROUPS.map((g,i)=>`<details class="pg" ${cnt(g)||(!p&&i<2)?'open':''}><summary>${esc(g)} <span class="pc" data-g="${esc(g)}">${cnt(g)?cnt(g)+' gewählt':''}</span></summary><div class="pchips">${grp(g)}</div></details>`).join('');
  side.innerHTML=formShell(p?'Ort bearbeiten':(tipFrom?'Tipp als Ort anlegen':'Neuen Ort eintragen'),'Felder mit * sind nötig.',`
  <label>Name *<input name="name" required maxlength="80" placeholder="z. B. Eierhäusle Familie Huber"></label>
  <label>Art *<select name="typ">${opts}</select></label>
  <label>Ort / Ortsteil *<input name="ort" list="orte" required maxlength="60" placeholder="z. B. Fessenheim"><datalist id="orte">${orteOpts()}</datalist></label>
  <label>Adresse oder Wegbeschreibung<input name="adresse" maxlength="120" placeholder="z. B. Hauptstraße 12, neben der Kirche"></label>
- <fieldset><legend>Was gibt es?</legend><p class="flab">Lebensmittel</p><div class="pchips">${grp('Lebensmittel')}</div><p class="flab">Mehr</p><div class="pchips">${grp('Mehr')}</div>
- <label style="margin-top:10px">Ergänzung (freiwillig)<textarea name="angebot" maxlength="800" placeholder="z. B. Spezialitäten, Saison, besondere Hersteller"></textarea></label></fieldset>
+ <fieldset><legend>Was gibt es?</legend><p class="muted" style="margin:0 0 6px;font-size:14px">Antippen, was es dort gibt. Gruppen lassen sich auf- und zuklappen.</p>${groups}
+ <label style="margin-top:10px">Ergänzung (freiwillig)<textarea name="angebot" maxlength="800" placeholder="Nur was die Symbole nicht abdecken, z. B. Spezialitäten oder Saison"></textarea></label></fieldset>
  <fieldset><legend>Wann geöffnet?</legend><div id="zeiten"></div></fieldset>
  <fieldset><legend>Bezahlung</legend><div class="pchips">${PAY.map(x=>chip(x,draft.bezahlarten.includes(x.id),'pay')).join('')}</div>${draft.bezahlung&&!draft.bezahlarten.length?`<p class="muted" style="margin:8px 0 0">Bisher eingetragen: ${esc(draft.bezahlung)}</p>`:''}</fieldset>
  <label>Hinweis<input name="hinweis" maxlength="300" placeholder="z. B. Telefon, Webseite, eigene Behälter mitbringen"></label>`,'Speichern');
  wireForm(OKEYS,save);renderZeiten();
  const f=$('#f');
- f.addEventListener('click',e=>{const b=e.target.closest('.pchip');if(!b)return;const k=b.dataset.a==='prod'?'produkte':'bezahlarten',v=b.dataset.v,l=draft[k],i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);b.setAttribute('aria-pressed',i<0)});
+ f.addEventListener('click',e=>{const b=e.target.closest('.pchip');if(!b)return;const k=b.dataset.a==='prod'?'produkte':'bezahlarten',v=b.dataset.v,l=draft[k],i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);b.setAttribute('aria-pressed',i<0);if(k==='produkte'){const g=PRODM[v].g,n=PROD.filter(x=>x.g===g&&l.includes(x.id)).length,el=b.closest('details')?.querySelector('.pc');if(el)el.textContent=n?n+' gewählt':''}});
  f.addEventListener('change',e=>{if(e.target.name==='typ')renderZeiten()});
  if(typeof draft.lat!=='number')startPick();
  if(p&&markers[p.id]){markers[p.id].remove();delete markers[p.id]}}
