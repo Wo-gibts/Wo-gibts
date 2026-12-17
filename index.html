@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="lib/leaflet.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fff7e6">
+<script>(function(){var t='auto';try{t=localStorage.getItem('rdr-theme')||'auto'}catch(e){}var d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;h.dataset.pref=t;h.dataset.theme=d?'dark':'light';document.addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name=color-scheme]');if(m)m.content=d?'dark':'only light';var c=document.querySelector('meta[name=theme-color]');if(c)c.content=d?'#1c2620':'#fff7e6'})})();</script>
 <meta name="description" content="Wo gibt’s: Hofläden, Verkaufsautomaten, Dorfläden und Dorfladenboxen im Landkreis Donau-Ries auf einer Karte.">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -82,6 +83,7 @@ header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,e
   <svg class="logo" width="30" height="30" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 3c-6.6 0-12 5.2-12 11.7C7 23.5 19 35 19 35s12-11.5 12-20.3C31 8.2 25.6 3 19 3z" fill="#d8452b"/><path d="M12.5 17.5 19 11l6.5 6.5V24h-13z" fill="#fff"/><rect x="17" y="19" width="4" height="5" fill="#d8452b"/></svg>
   <div><h1>Wo gibt’s<span class="q">?</span></h1><p>Regional im Donau-Ries<span class="x"> · Hofläden, Automaten &amp; Dorfläden</span></p></div>
   <span id="count" hidden></span>
+  <button class="thm" id="thmBtn" type="button" aria-label="Hell oder dunkel"></button>
   <button class="btn" id="editBtn" hidden aria-pressed="false">Bearbeiten</button>
 </header>
 
@@ -338,6 +340,76 @@ form input,form select,form textarea{border-color:#e8dfcc!important}
 fieldset.need,label.need{box-shadow:inset 3px 0 0 #e0866f;padding-left:10px;border-radius:2px}
 .needsum{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#c2361f;background:#fde7e2;padding:3px 10px;border-radius:99px}
 .needsum.ok{color:#24632f;background:#e3f1dc}
+
+/* Wiederkehrende Zeiten */
+.zrep{display:flex;gap:6px;margin:2px 0 8px}
+.zrep button{flex:1 1 0;min-width:0;white-space:nowrap;border:1.5px solid #e2d8c2;background:#fff;border-radius:99px;font:700 12.5px Nunito,system-ui,sans-serif;color:#5b6157;padding:5px 4px;min-height:34px}
+.zrep button[aria-pressed=true]{background:#e3f1dc;border-color:#9cc98f;color:#24632f}
+.zab{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:14px;font-weight:700;color:#5b6157}
+.zab input{flex:1;max-width:200px}
+.zhint{margin:0 0 8px;font-size:13px;color:#7a7f74}
+.wd small.every{display:block;font-size:12.5px;font-weight:700;color:#8a6d1f;margin-top:1px}
+/* Hell/Dunkel-Knopf */
+.thm{margin-left:auto;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid #e6dcc4;background:#fff;color:#24532f;box-shadow:var(--sh);cursor:pointer;flex:none}
+#thmBtn~#editBtn{margin-left:8px}
+header>div{min-width:0}
+header h1{white-space:nowrap}
+header p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){body.admin header h1,header:has(#editBtn:not([hidden])) h1{font-size:28px}header:has(#editBtn:not([hidden])) p{font-size:14px}header:has(#editBtn:not([hidden])) #editBtn{padding:4px 10px}}
+/* ===== Dunkle Darstellung ===== */
+html[data-theme=dark]{--bg:#141c17;--panel:#1b241e;--card:#222c25;--ink:#e8ede4;--mute:#a3ad9f;--line:#2f3a32;--green:#9fd49a;--soft:#26302a;--sh:0 2px 10px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+html[data-theme=dark] header{background:linear-gradient(180deg,#1f2a22 0%,#19231c 100%)}
+html[data-theme=dark] body.editing header{background:linear-gradient(180deg,#3a3216 0%,#2c2711 100%)}
+html[data-theme=dark] header .hills path:first-child{fill:#25372a}
+html[data-theme=dark] header .hills path:last-child{fill:#2c4430}
+html[data-theme=dark] header h1{color:#cfe8c4}
+html[data-theme=dark] header p,html[data-theme=dark] #count{color:#a9bba0}
+html[data-theme=dark] .thm,html[data-theme=dark] .hbtn{background:var(--card);border-color:#3a473e;color:#f3d98a}
+html[data-theme=dark] .btn,html[data-theme=dark] .chip,html[data-theme=dark] .qwrap,html[data-theme=dark] .pchip,html[data-theme=dark] fieldset,html[data-theme=dark] .zday,html[data-theme=dark] .zrep button,html[data-theme=dark] #layersw,html[data-theme=dark] #layersw button,html[data-theme=dark] .item,html[data-theme=dark] .incf.on,html[data-theme=dark] #dlg>div{background:var(--card);color:var(--ink);border-color:#3a473e}
+html[data-theme=dark] .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+html[data-theme=dark] .btn.ghost{background:none;border-color:transparent}
+html[data-theme=dark] .btn.danger,html[data-theme=dark] .zquick .zdel{color:#ff8f7a}
+html[data-theme=dark] .pchip[aria-pressed=true],html[data-theme=dark] .zday[aria-pressed=true],html[data-theme=dark] #layersw button[aria-pressed=true]{background:#2f6b3c;border-color:#2f6b3c;color:#fff}
+html[data-theme=dark] .zrep button[aria-pressed=true]{background:#1f3a25;border-color:#3f7a46;color:#a8e0a0}
+html[data-theme=dark] form input,html[data-theme=dark] form select,html[data-theme=dark] form textarea,html[data-theme=dark] #q{background:#18201b;color:var(--ink);border-color:#36433a!important}
+html[data-theme=dark] .item:hover{background:#28332b}
+html[data-theme=dark] .item{box-shadow:0 1px 3px rgba(0,0,0,.4)!important}
+html[data-theme=dark] .bub{background:color-mix(in srgb,var(--c) 26%,#1b241e)}
+html[data-theme=dark] .hero{background:color-mix(in srgb,var(--c) 18%,#1b241e)}
+html[data-theme=dark] dl.cards>div{border-top-color:#2f3a32!important}
+html[data-theme=dark] dl.cards dt,html[data-theme=dark] .zhint{color:#98a395!important}
+html[data-theme=dark] .sec h2,html[data-theme=dark] .empty h3,html[data-theme=dark] legend,html[data-theme=dark] #install b,html[data-theme=dark] .about h3,html[data-theme=dark] .wd.today span:first-child{color:#a8dca0}
+html[data-theme=dark] #nav,html[data-theme=dark] #actbar,html[data-theme=dark] #install,html[data-theme=dark] .savebar,html[data-theme=dark] #side{background:var(--panel)}
+html[data-theme=dark] .nb{color:#9aa397}
+html[data-theme=dark] .nb.on{color:#b8e6b0;background:#24352a}
+html[data-theme=dark] #toast,html[data-theme=dark] #hint{background:#e8ede4;color:#18201b}
+html[data-theme=dark] #grab .bar{background:#3a463e}
+html[data-theme=dark] .qwrap:focus-within{border-color:#4d6b50;outline-color:#2a4030}
+html[data-theme=dark] .seg{background:#26302a}
+html[data-theme=dark] .seg button{color:#b3bcb0}
+html[data-theme=dark] .seg button[aria-pressed=true]{background:#35453a;color:#d8f0d0}
+html[data-theme=dark] .zblock,html[data-theme=dark] .zinfo{background:#202a23}
+html[data-theme=dark] .zinfo,html[data-theme=dark] .zab,html[data-theme=dark] .ztime span,html[data-theme=dark] .wd span:first-child{color:#c2cbbf}
+html[data-theme=dark] .zquick button,html[data-theme=dark] .zadd{color:#9fd49a}
+html[data-theme=dark] .wd.today{background:#24352a}
+html[data-theme=dark] .wd i{color:#7f887c}
+html[data-theme=dark] .wd small.every{color:#e3c46d}
+html[data-theme=dark] .ostate.on,html[data-theme=dark] .ost.on,html[data-theme=dark] .needsum.ok{background:#1f3a25;color:#9fe0a0}
+html[data-theme=dark] .ostate.off,html[data-theme=dark] .ost.off{background:#2b302b;color:#b0b5ad}
+html[data-theme=dark] .tipbox,html[data-theme=dark] #editBtn[aria-pressed=true]{background:#3a3216;color:#f0dc94;border-color:#806a1a}
+html[data-theme=dark] .miss,html[data-theme=dark] .needsum,html[data-theme=dark] .incf,html[data-theme=dark] .incbox{background:#47241d;color:#ffb4a3}
+html[data-theme=dark] .need .nl::after{color:#ff8f78}
+html[data-theme=dark] .savebar span{color:#e8c66a}
+html[data-theme=dark] .pg{border-top-color:#2f3a32!important}
+html[data-theme=dark] .tag{background:#26302a;color:var(--ink)}
+html[data-theme=dark] .leaflet-bar a,html[data-theme=dark] .leaflet-control-zoom a{background:var(--card)!important;color:var(--ink)!important;border-color:#3a473e!important}
+html[data-theme=dark] .leaflet-control-attribution{background:rgba(27,36,30,.85)!important;color:#a3ad9f}
+html[data-theme=dark] .leaflet-control-attribution a{color:#9fd49a}
+html[data-theme=dark] .leaflet-container{background:#1a241e}
+html[data-theme=dark] .bykarte{filter:invert(.9) hue-rotate(180deg) brightness(.95) contrast(.92)}
+html[data-theme=dark] a{color:#9fd49a}
+html[data-theme=dark] .muted{color:var(--mute)}
 </style>
 <script src="lib/leaflet.js"></script>
 <script src="lib/supabase.js"></script>
@@ -366,7 +438,15 @@ L.control.zoom({position:'bottomright'}).addTo(map);map.fitBounds([[b[1],b[0]],[
 map.attributionControl.setPrefix(false).addAttribution('Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende');
 const ll=r=>r.map(([x,y])=>[y,x]);
 const polyLL=(g,t)=>t==='MultiPolygon'?g.map(p=>p.map(ll)):g.map(ll);
-const isDark=()=>false; /* immer helle Karte mit dunkler Schrift, auf allen Geräten gleich */
+const isDark=()=>document.documentElement.dataset.theme==='dark'; /* Karte folgt der gewählten Darstellung */
+const MOON='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>',SUN='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';
+function applyTheme(pref,save){if(save)try{localStorage.setItem('rdr-theme',pref)}catch(e){}const d=pref==='dark'||(pref==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;h.dataset.pref=pref;h.dataset.theme=d?'dark':'light';
+ const m=document.querySelector('meta[name=color-scheme]');if(m)m.content=d?'dark':'only light';const c=document.querySelector('meta[name=theme-color]');if(c)c.content=d?'#1c2620':'#fff7e6';
+ const b=document.getElementById('thmBtn');if(b){b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',d?'Helle Ansicht einschalten':'Dunkle Ansicht einschalten')}
+ if(typeof declutter==='function')try{declutter()}catch(e){}document.querySelectorAll('[data-a=theme]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===pref))}
+applyTheme(document.documentElement.dataset.pref||'auto');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(document.documentElement.dataset.pref==='auto')applyTheme('auto')});
+document.getElementById('thmBtn').addEventListener('click',()=>applyTheme(isDark()?'light':'dark',true));
 const PAL={l:{bg:'#f5f0e3',W:'#cfe6bd',A:'#a6d5ef',R:'#ece1cc',F:'#efe3c6',I:'#e6dfe6',wl:'#86bde0',rl:'#a09a8e',cs:'#cbc2ad',n:'#fff',u:'#fff',t:'#fff',s:'#f8e6a2',p:'#f4c872',m:'#ea9467'},
  d:{bg:'#1a241e',W:'#213428',A:'#1e3a4e',R:'#2b332d',F:'#2c3229',I:'#2e2c34',wl:'#3d79a0',rl:'#6e6a62',cs:'#0f1612',n:'#3f4b43',u:'#465249',t:'#525e55',s:'#706635',p:'#7d5e2e',m:'#8c4f33'}};
 /* Vektordaten aus OpenStreetMap: Straßen, Ortsflächen, Wald, Gewässer */
@@ -398,7 +478,7 @@ const Vec=L.GridLayer.extend({createTile(co){const t=document.createElement('can
 const base=new Vec({updateWhenZooming:false,keepBuffer:3}).addTo(map);
 /* Amtliche Detailkarte und Luftbild der Bayerischen Vermessungsverwaltung (frei nutzbar, CC BY 4.0) */
 const BY='https://wmtsod{s}.bayernwolke.de/wmts/{l}/smerc/{z}/{x}/{y}',byOpt={subdomains:'123456789',maxZoom:19,maxNativeZoom:19,keepBuffer:2,crossOrigin:true};
-const byKarte=L.tileLayer(BY,{...byOpt,l:'by_webkarte',attribution:'© Datenquellen: Bayerische Vermessungsverwaltung, GeoBasis-DE / BKG 2023 – Daten verändert'});
+const byKarte=L.tileLayer(BY,{...byOpt,className:'bykarte',l:'by_webkarte',attribution:'© Datenquellen: Bayerische Vermessungsverwaltung, GeoBasis-DE / BKG 2023 – Daten verändert'});
 const byLuft=L.tileLayer(BY,{...byOpt,l:'by_dop',attribution:'© Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG)'});
 const byLabel=L.tileLayer(BY,{...byOpt,l:'by_label'});
 let mapMode='karte';try{mapMode=localStorage.getItem('rdr-mapmode')||'karte'}catch(e){}
@@ -439,7 +519,7 @@ let dcq=0;function declutter(){if(dcq)return;dcq=requestAnimationFrame(()=>{dcq=
   if(el){if(el.dataset.ml===undefined)el.dataset.ml=el.style.marginLeft;el.style.marginLeft=dx?(parseFloat(el.dataset.ml||0)+dx)+'px':el.dataset.ml}placed.push({x:pt.x,y:pt.y});
   boxes.push([pt.x+dx-15,pt.y-38,pt.x+dx+15,pt.y])}
  const np=boxes.length,ov=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],hit=(b,town)=>boxes.some((o,i)=>(!town||i>=np)&&ov(b,o));
- const draw=(l,x,y)=>{ctx.font=FONT(l.r);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.strokeText(l.n,x,y);ctx.fillStyle=l.r<0?'#6b6458':l.r===3?'#4a5249':'#1d2a22';ctx.fillText(l.n,x,y)};
+ const draw=(l,x,y)=>{ctx.font=FONT(l.r);const dk=isDark();ctx.strokeStyle=dk?'rgba(22,30,25,.95)':'rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.strokeText(l.n,x,y);ctx.fillStyle=dk?(l.r<0?'#a49c8e':l.r===3?'#b9c3b6':'#eef2ea'):(l.r<0?'#6b6458':l.r===3?'#4a5249':'#1d2a22');ctx.fillText(l.n,x,y)};
  const list=detailOn?[]:(z<11?NB.concat(LBL):LBL);
  for(const l of list){if(l.r>=0&&z<MINLZ[l.r][l.inD?0:1])continue;const pt=map.latLngToContainerPoint([l.la,l.lo]);if(pt.x<-80||pt.y<-30||pt.x>sz.x+80||pt.y>sz.y+30)continue;
   ctx.font=FONT(l.r);const fs=l.r===0?15:l.r===1?13:12,w=ctx.measureText(l.n).width+8,h=fs+6;
@@ -472,7 +552,8 @@ const ALWAYS=['automat','box'];
 const DAYS=[['mo','Mo'],['di','Di'],['mi','Mi'],['do','Do'],['fr','Fr'],['sa','Sa'],['so','So']];
 const arr=v=>Array.isArray(v)?v:[];
 const hm=t=>t.replace(/^0(\d)/,'$1');
-function planText(plan){if(!plan)return'';const key=d=>(plan[d]||[]).filter(r=>r[0]&&r[1]).map(r=>hm(r[0])+'–'+hm(r[1])).join(' und ');
+function planText(plan){if(!plan)return'';const xt=arr(plan.x).filter(x=>okR(x.r).length&&arr(x.days).length).map(x=>DAYS.filter(([d])=>x.days.includes(d)).map(y=>y[1]).join(', ')+' '+okR(x.r).map(r=>hm(r[0])+'–'+hm(r[1])).join(' und ')+' Uhr, alle '+x.n+' Wochen');return [planText0(plan),...xt].filter(Boolean).join('\n')}
+function planText0(plan){const key=d=>(plan[d]||[]).filter(r=>r[0]&&r[1]).map(r=>hm(r[0])+'–'+hm(r[1])).join(' und ');
  const out=[];let i=0;while(i<7){const k=key(DAYS[i][0]);let j=i;while(j+1<7&&key(DAYS[j+1][0])===k)j++;
   if(k)out.push((j>i?(j===i+1?DAYS[i][1]+', '+DAYS[j][1]:DAYS[i][1]+'–'+DAYS[j][1]):DAYS[i][1])+' '+k+' Uhr');i=j+1}
  return out.join('\n')}
@@ -481,16 +562,29 @@ function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)|([\
  if(u){const href=u.startsWith('http')?u:'https://'+u;return `<a href="${href.replace(/[.,;)]+$/,'')}" target="_blank" rel="noopener">${u}</a>`}
  if(e)return `<a href="mailto:${e}">${e}</a>`;const d=ph.replace(/[^\d+]/g,'');return d.length>=6?`<a href="tel:${d}">${ph}</a>`:ph})}
 const DIDX=['so','mo','di','mi','do','fr','sa'];
+/* Zeiten alle 2 oder 4 Wochen: plan.x=[{days,r,n,ab}] (ab = ein Datum, an dem geöffnet ist) */
+const dayNum=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),weekNum=d=>Math.floor((dayNum(d)+3)/7);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pYmd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addD=(d,i)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);
+const fmtD=d=>DAYS[(d.getDay()+6)%7][1]+', '+d.getDate()+'.'+(d.getMonth()+1)+'.';
+const okR=r=>arr(r).filter(x=>x&&x[0]&&x[1]);
+function xOn(x,dt){if(!arr(x.days).includes(DIDX[dt.getDay()]))return false;const n=x.n||1;if(n<2||!x.ab)return true;const k=weekNum(dt)-weekNum(pYmd(x.ab));return ((k%n)+n)%n===0}
+function rangesOn(pl,dt){return okR(pl[DIDX[dt.getDay()]]).concat(arr(pl.x).filter(x=>xOn(x,dt)).flatMap(x=>okR(x.r))).sort((a,b)=>a[0].localeCompare(b[0]))}
+function nextOn(x,from){const f=from||new Date();for(let i=0;i<=7*(x.n||1);i++){const d=addD(f,i);if(xOn(x,d))return d}return null}
+function firstDayDate(days){const t=new Date();for(let i=0;i<7;i++){const d=addD(t,i);if(days.includes(DIDX[d.getDay()]))return ymd(d)}return ymd(t)}
 const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
 const rngTxt=r=>r.map(x=>hm(x[0])+'–'+hm(x[1])).join(', ');
 /* Ist der Ort gerade geöffnet? */
 function openState(p){if(ALWAYS.includes(p.typ)||p.zeiten==='Rund um die Uhr')return {open:true,txt:'Rund um die Uhr geöffnet'};
  const pl=p.zeiten_plan;if(!pl||!Object.keys(pl).length)return null;const now=new Date(),d=DIDX[now.getDay()],m=now.getHours()*60+now.getMinutes();
- const today=(pl[d]||[]).filter(r=>r[0]&&r[1]);for(const r of today)if(m>=toMin(r[0])&&m<toMin(r[1]))return {open:true,txt:'Jetzt geöffnet · bis '+hm(r[1])+' Uhr'};
+ const today=rangesOn(pl,now);for(const r of today)if(m>=toMin(r[0])&&m<toMin(r[1]))return {open:true,txt:'Jetzt geöffnet · bis '+hm(r[1])+' Uhr'};
  const later=today.find(r=>toMin(r[0])>m);if(later)return {open:false,txt:'Geschlossen · öffnet um '+hm(later[0])+' Uhr'};
- for(let i=1;i<=7;i++){const dd=DIDX[(now.getDay()+i)%7],r=(pl[dd]||[]).find(x=>x[0]&&x[1]);if(r){const nm=i===1?'morgen':DAYS.find(x=>x[0]===dd)[1];return {open:false,txt:`Geschlossen · öffnet ${nm} um ${hm(r[0])} Uhr`}}}
+ for(let i=1;i<=35;i++){const dt=addD(now,i),r=rangesOn(pl,dt)[0];if(r){const nm=i===1?'morgen':i<7?DAYS[(dt.getDay()+6)%7][1]:'am '+fmtD(dt);return {open:false,txt:`Geschlossen · öffnet ${nm} um ${hm(r[0])} Uhr`}}}
  return {open:false,txt:'Geschlossen'}}
-function weekTable(pl){const td=DIDX[new Date().getDay()];return `<div class="week">${DAYS.map(([d,l])=>{const r=(pl[d]||[]).filter(x=>x[0]&&x[1]);return `<div class="wd${d===td?' today':''}"><span>${l}</span><span>${r.length?esc(rngTxt(r)):'<i>geschlossen</i>'}</span></div>`}).join('')}</div>`}
+function weekTable(pl){const td=DIDX[new Date().getDay()];return `<div class="week">${DAYS.map(([d,l])=>{const r=okR(pl[d]),xs=arr(pl.x).filter(x=>arr(x.days).includes(d)&&okR(x.r).length);
+ const parts=(r.length?[esc(rngTxt(r))]:[]).concat(xs.map(x=>{const nx=nextOn(x);return `${esc(rngTxt(okR(x.r)))}<small class="every">alle ${x.n} Wochen${nx?' · nächstes Mal '+esc(fmtD(nx)):''}</small>`}));
+ return `<div class="wd${d===td?' today':''}"><span>${l}</span><span>${parts.length?parts.join('<br>'):'<i>geschlossen</i>'}</span></div>`}).join('')}</div>`}
 const zeitenOf=p=>ALWAYS.includes(p.typ)||p.rund?'Rund um die Uhr':(p.zeiten||'');
 const chip=(x,on,a)=>`<button type="button" class="pchip" data-a="${a}" data-v="${x.id}" aria-pressed="${on}"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</button>`;
 const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filter(p=>active.has(p.typ in CAT?p.typ:'sonst')&&(!q||[p.name,p.ort,p.plz,p.adresse,p.angebot,CAT[p.typ]?.n,...arr(p.produkte).map(x=>PRODM[x]?.n)].join(' ').toLowerCase().includes(q)))};
@@ -607,29 +701,33 @@ function startForm(p,pre){stopPick();dirty=false;view={m:'form'};draft=p?{...p}:
 function draftMissing(){const z=draft.rund?'Rund um die Uhr':(draft.zmode==='none'?'':(planText(blocksToPlan(draft.blocks||[]))||draft.altZeiten||''));return missing({...draft,zeiten:z,zeiten_plan:null})}
 function markNeed(){const f=$('#f');if(!f||view.m!=='form')return;const m=draftMissing(),ks=m.map(x=>x[0]);f.querySelectorAll('[data-need]').forEach(el=>el.classList.toggle('need',ks.includes(el.dataset.need)));const nb=$('#needbox');if(nb)nb.innerHTML=m.length?`<span class="needsum">${scoreTxt(m)} · noch offen: ${esc(m.map(x=>x[1]).join(', '))}</span>`:`<span class="needsum ok">Alles ausgefüllt ✓</span>`}
 /* Öffnungszeiten als Blöcke: ausgewählte Tage + Uhrzeit(en) */
-function planToBlocks(pl){const out=[];for(const [d] of DAYS){const r=(pl[d]||[]).filter(x=>x[0]&&x[1]);if(!r.length)continue;const k=JSON.stringify(r),bl=out.find(x=>x.k===k);if(bl)bl.days.push(d);else out.push({k,days:[d],r:r.map(x=>[...x])})}return out.map(({days,r})=>({days,r}))}
-function blocksToPlan(bl){const pl={};for(const b of bl){const r=b.r.filter(x=>x[0]&&x[1]&&x[0]<x[1]);if(!r.length)continue;for(const d of b.days){pl[d]=(pl[d]||[]).concat(r.map(x=>[...x])).sort((a,b)=>a[0].localeCompare(b[0]))}}return pl}
+function planToBlocks(pl){const out=[];for(const [d] of DAYS){const r=okR(pl[d]);if(!r.length)continue;const k=JSON.stringify(r),bl=out.find(x=>x.k===k);if(bl)bl.days.push(d);else out.push({k,days:[d],r:r.map(x=>[...x])})}
+ return out.map(({days,r})=>({days,r,n:1,ab:''})).concat(arr(pl.x).map(x=>({days:[...arr(x.days)],r:okR(x.r).map(y=>[...y]),n:x.n||2,ab:x.ab||''})))}
+function blocksToPlan(bl){const pl={};for(const b of bl){const r=b.r.filter(x=>x[0]&&x[1]&&x[0]<x[1]);if(!r.length||!b.days.length)continue;if((b.n||1)>1){(pl.x=pl.x||[]).push({days:DAYS.map(x=>x[0]).filter(d=>b.days.includes(d)),r:r.map(x=>[...x]).sort((a,c)=>a[0].localeCompare(c[0])),n:b.n,ab:b.ab||firstDayDate(b.days)});continue}for(const d of b.days){pl[d]=(pl[d]||[]).concat(r.map(x=>[...x])).sort((a,b)=>a[0].localeCompare(b[0]))}}return pl}
 function renderZeiten(){const el=$('#zeiten');if(!el)return;
  if(ALWAYS.includes(draft.typ)){el.innerHTML=`<p class="zinfo">🕐 Bei ${esc(CAT[draft.typ].n)}en steht automatisch „Rund um die Uhr“.</p>`;return}
  const mode=draft.rund?'rund':(draft.blocks.length||draft.zmode==='zeiten'?'zeiten':(draft.altZeiten?'zeiten':'none'));draft.zmode=mode;
- if(mode==='zeiten'&&!draft.blocks.length)draft.blocks=[{days:['mo','di','mi','do','fr'],r:[['','']]}];
+ if(mode==='zeiten'&&!draft.blocks.length)draft.blocks=[{days:['mo','di','mi','do','fr'],r:[['','']],n:1,ab:''}];
  const used=new Set(draft.blocks.flatMap(b=>b.days));
  const blk=(b,i)=>`<div class="zblock" data-b="${i}">
   <div class="zdays">${DAYS.map(([d,l])=>`<button type="button" class="zday" data-z="day" data-d="${d}" aria-pressed="${b.days.includes(d)}"${!b.days.includes(d)&&used.has(d)?' data-other="1"':''}>${l}</button>`).join('')}</div>
   <div class="zquick"><button type="button" data-z="preset" data-p="mo,di,mi,do,fr">Mo–Fr</button><button type="button" data-z="preset" data-p="mo,di,mi,do,fr,sa">Mo–Sa</button><button type="button" data-z="preset" data-p="mo,di,mi,do,fr,sa,so">Täglich</button>${draft.blocks.length>1?`<button type="button" data-z="delb" class="zdel">Entfernen</button>`:''}</div>
+  <div class="zrep">${[[1,'Jede Woche'],[2,'Alle 2 Wochen'],[4,'Alle 4 Wochen']].map(([n,t])=>`<button type="button" data-z="rep" data-n="${n}" aria-pressed="${(b.n||1)===n}">${t}</button>`).join('')}</div>
+  ${(b.n||1)>1?`<label class="zab"><span>Nächster Termin</span><input type="date" data-z="ab" value="${esc(b.ab||'')}"></label><p class="zhint">Ab diesem Tag alle ${b.n} Wochen. Danach rechnet die App selbst weiter.</p>`:''}
   ${b.r.map((x,j)=>`<div class="ztime"><span>${j?'und':'von'}</span><input type="time" data-z="t" data-j="${j}" data-k="0" value="${esc(x[0])}" aria-label="von"><span>bis</span><input type="time" data-z="t" data-j="${j}" data-k="1" value="${esc(x[1])}" aria-label="bis">${j?`<button type="button" class="zx" data-z="delr" data-j="${j}" aria-label="Zweite Zeit entfernen">✕</button>`:''}</div>`).join('')}
   ${b.r.length<2?`<button type="button" class="zadd" data-z="addr">+ Mittagspause / zweite Zeit</button>`:''}</div>`;
  el.innerHTML=`<div class="seg" role="group"><button type="button" data-z="mode" data-m="zeiten" aria-pressed="${mode==='zeiten'}">Feste Zeiten</button><button type="button" data-z="mode" data-m="rund" aria-pressed="${mode==='rund'}">Rund um die Uhr</button><button type="button" data-z="mode" data-m="none" aria-pressed="${mode==='none'}">Keine Angabe</button></div>
  ${mode==='zeiten'?`${draft.blocks.map(blk).join('')}<button type="button" class="btn mini zmore" data-z="addb">+ Andere Tage mit anderen Zeiten</button>
  <p class="flab" style="margin-top:12px">So sieht es in der App aus</p><div id="zprev"></div>${draft.altZeiten&&!draft.blocks.some(b=>b.r.some(x=>x[0]&&x[1]))?`<p class="muted" style="margin:6px 0 0;font-size:14px">Bisher eingetragen: ${esc(draft.altZeiten)}<br>Bleibt so, bis du oben Zeiten einträgst.</p>`:''}`:mode==='rund'?`<p class="zinfo">🕐 Wird als „Rund um die Uhr geöffnet“ angezeigt.</p>`:`<p class="zinfo">Es werden keine Öffnungszeiten angezeigt.</p>`}`;
  const prev=()=>{draft.plan=blocksToPlan(draft.blocks);const z=$('#zprev');if(z)z.innerHTML=Object.keys(draft.plan).length?weekTable(draft.plan):'<p class="muted" style="margin:0;font-size:14px">Wähle Tage und trage Uhrzeiten ein.</p>'};prev();
- el.oninput=e=>{const t=e.target;if(t.dataset.z!=='t')return;markDirty();const b=draft.blocks[+t.closest('.zblock').dataset.b];b.r[+t.dataset.j][+t.dataset.k]=t.value;prev()};
- el.onclick=e=>{const bt=e.target.closest('[data-z]');if(!bt||bt.dataset.z==='t')return;const z=bt.dataset.z,bi=bt.closest('.zblock')?+bt.closest('.zblock').dataset.b:-1,b=draft.blocks[bi];markDirty();
+ el.oninput=e=>{const t=e.target;if(t.dataset.z!=='t'&&t.dataset.z!=='ab')return;markDirty();const b=draft.blocks[+t.closest('.zblock').dataset.b];if(t.dataset.z==='ab')b.ab=t.value;else b.r[+t.dataset.j][+t.dataset.k]=t.value;prev()};
+ el.onclick=e=>{const bt=e.target.closest('[data-z]');if(!bt||bt.dataset.z==='t'||bt.dataset.z==='ab')return;const z=bt.dataset.z,bi=bt.closest('.zblock')?+bt.closest('.zblock').dataset.b:-1,b=draft.blocks[bi];markDirty();
   if(z==='mode'){draft.zmode=bt.dataset.m;draft.rund=bt.dataset.m==='rund';if(bt.dataset.m==='none'){draft.blocks=[];draft.altZeiten=''}}
   if(z==='day'){const d=bt.dataset.d,i=b.days.indexOf(d);if(i<0){draft.blocks.forEach(o=>{const k=o.days.indexOf(d);if(k>=0)o.days.splice(k,1)});b.days.push(d)}else b.days.splice(i,1)}
   if(z==='preset'){const ds=bt.dataset.p.split(',');draft.blocks.forEach(o=>{if(o!==b)o.days=o.days.filter(d=>!ds.includes(d))});b.days=ds}
+  if(z==='rep'){b.n=+bt.dataset.n;if(b.n>1&&!b.ab)b.ab=firstDayDate(b.days)}
   if(z==='addr')b.r.push(['','']);if(z==='delr')b.r.splice(+bt.dataset.j,1);
-  if(z==='addb'){const free=DAYS.map(x=>x[0]).filter(d=>!used.has(d));draft.blocks.push({days:free.includes('sa')?['sa']:free.slice(0,1),r:[['','']]})}
+  if(z==='addb'){const free=DAYS.map(x=>x[0]).filter(d=>!used.has(d));draft.blocks.push({days:free.includes('sa')?['sa']:free.slice(0,1),r:[['','']],n:1,ab:''})}
   if(z==='delb')draft.blocks.splice(bi,1);
   renderZeiten()}}
 function startTip(about){stopPick();dirty=false;view={m:'tip'};removeDraftMk();
@@ -766,6 +864,7 @@ function renderShare(){const url=appUrl();let qr='';try{const q=qrcode(0,'M');q.
  <h3 class="sub">Mit anderen teilen</h3><p class="muted">Schick den Link weiter oder lass den QR-Code scannen, zum Beispiel auf einem Aushang im Dorfladen.</p>
  <div class="qr">${qr}</div><p class="url">${esc(url)}</p>
  <div class="row">${navigator.share?`<button class="btn pri" data-a="nshare">Teilen …</button>`:''}<button class="btn" data-a="copy">Link kopieren</button></div>
+ <h3 style="margin-top:22px">Darstellung</h3><div class="seg" role="group" aria-label="Darstellung">${[['auto','Wie Handy'],['light','Hell'],['dark','Dunkel']].map(([t,n])=>`<button type="button" data-a="theme" data-t="${t}" aria-pressed="${(document.documentElement.dataset.pref||'auto')===t}">${n}</button>`).join('')}</div><p class="muted" style="margin:0;font-size:14px">„Wie Handy“ richtet sich nach der Einstellung deines Handys. Schnell umschalten geht auch oben mit ☾/☀.</p>
  <p style="margin-top:18px"><button class="link" data-a="about">Hinweise &amp; Haftungsausschluss</button></p>
  <h3 class="sub">Aufs Handy holen</h3>
  ${standalone?`<p class="muted">Die App ist auf diesem Gerät installiert.</p>`:installEv?`<p class="muted">Installiere die Karte als App auf deinem Startbildschirm.</p><div class="row"><button class="btn pri" data-a="install">App installieren</button></div>`:isIOS?`<p class="muted">Auf dem iPhone in Safari: unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil), dann „Zum Home-Bildschirm“.</p>`:`<p class="muted">Auf Android in Chrome: oben rechts das Menü (drei Punkte) öffnen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>`}</div>`}
@@ -780,6 +879,7 @@ side.addEventListener('click',e=>{const it=e.target.closest('.item');if(it)retur
  else if(a==='edit')startForm(places.find(p=>p.id===view.id));else if(a==='del')askDelete();else if(a==='cancel')cancelForm();else if(a==='repick')startPick();
  else if(a==='incf'){view.inc=!view.inc;render();side.scrollTop=0}
  else if(a==='tips'){view={m:'tips'};loadTips().then(render)}else if(a.startsWith('tip'))tipAction(a,el.dataset.t);
+ else if(a==='theme'){applyTheme(el.dataset.t,true)}
  else if(a==='about'){view={m:'about'};render();side.scrollTop=0}else if(a==='login'){view={m:'login'};render()}else if(a==='logout'){sb.auth.signOut().then(()=>{admin=false;user=null;tips=[];view={m:'list'};render();toast('Abgemeldet.')})}
  else shareAction(a)});
 $('#addBtn').onclick=()=>isEdit()?startForm():startTip();
