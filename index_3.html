@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wo gibt’s – Regional im Donau-Ries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fff7e6">
+<meta name="description" content="Wo gibt’s: Hofläden, Verkaufsautomaten, Dorfläden und Dorfladenboxen im Landkreis Donau-Ries auf einer Karte.">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wo gibt’s"><meta name="application-name" content="Wo gibt’s">
+<meta name="color-scheme" content="only light">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{color-scheme:only light;--bg:light-dark(#fbf7ee,#14201a);--panel:light-dark(#fff,#1b2a22);--ink:light-dark(#1d2a22,#eef2ea);--mute:light-dark(#5f6b62,#a9b5ab);--line:light-dark(#e3dccb,#2c3d33);--green:light-dark(#1f5a32,#7fc28f);--top:#1f5a32;--acc:#d8452b;--land:light-dark(#f4ecd6,#22362a);--out:light-dark(#e6e2d6,#18241d);--sea:light-dark(#f1eee5,#1a241e);--mapbg:light-dark(#f1eee5,#1a241e)}
+
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-rows:auto auto 1fr;height:100dvh}
+header{background:var(--top);color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header svg{flex:none}
+header h1{font-size:32px;letter-spacing:.2px}header h1 .q{color:#ffb4a3}
+header p{margin:0;font-size:14px;opacity:.85}
+#count{margin-left:auto;font-size:14px;opacity:.9;white-space:nowrap}
+.hbtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font-weight:600}
+#count{margin-left:auto}
+@media(max-width:600px){.hbtn span{display:none}#count{display:none}.hbtn{margin-left:auto}}
+#editBtn[aria-pressed=true]{background:#fff3c4;border-color:#e0b100;color:#5a4500}
+body.editing header{background:#5a4500}
+.foot{padding:16px;border-top:1px solid var(--line)}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px;font-size:14px}
+.tipbox{display:grid;gap:2px;width:calc(100% - 32px);margin:16px 16px 0;padding:12px 14px;border-radius:12px;border:0;background:#fff3c4;color:#5a4500;text-align:left}
+.tip{padding:14px 16px;border-top:1px solid var(--line)}.tip h3{font-size:22px;margin:4px 0}.tip p{margin:4px 0}.pre{white-space:pre-line}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0}
+legend{font-size:14px;font-weight:600;padding:0 4px}
+.flab{font-size:13px;color:var(--mute);margin:6px 0 6px;font-weight:600}
+.pg{border-top:1px solid var(--line);padding:4px 0}.pg:first-of-type{border-top:0}
+.pg summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+.pc{font-weight:500;font-size:13px;color:var(--green)}
+.pg .pchips{padding:2px 0 10px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
+.pchip span{font-size:18px;line-height:1}
+.pchip[aria-pressed=true]{background:#1f5a32;border-color:#1f5a32;color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--green) 12%,transparent);font-size:14px}
+.tag span{font-size:16px;line-height:1}
+.check{display:flex;flex-direction:row;align-items:center;gap:10px;font-weight:500;min-height:40px}
+.check input{width:22px;height:22px;min-height:0}
+.plan{display:grid;gap:6px}
+.day{display:grid;grid-template-columns:2.2em 1fr;gap:4px 8px;align-items:center}
+.day .rng,.day .mini{grid-column:2}
+.rng{display:flex;align-items:center;gap:6px}
+.rng input{flex:1;min-height:40px;padding:6px 8px}
+.mini{min-height:34px;padding:4px 10px;font-size:13px;justify-self:start}
+dd a{color:var(--green);word-break:break-all}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.sub{font-size:22px;margin:22px 0 4px}
+.qr{width:220px;max-width:70%;margin:12px 0;background:#fff;padding:8px;border-radius:12px}.qr svg{display:block;width:100%;height:auto}
+.url{font-size:14px;word-break:break-all;color:var(--mute)}
+header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+
+@media(max-width:600px){header{padding-block:8px}header h1{font-size:26px}header p{font-size:13px}header p .x{display:none}header svg{width:30px;height:30px}}
+</style>
+<div id="app">
+<header><svg class="hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C60 26 110 30 170 40s120 2 170-12 60 0 60 0V60H0z" fill="#cfe4b8"/><path d="M0 52c70-14 140-10 210 0s130 4 190-8V60H0z" fill="#b6d69c"/></svg>
+  <svg class="logo" width="30" height="30" viewBox="0 0 38 38" aria-hidden="true"><path d="M19 3c-6.6 0-12 5.2-12 11.7C7 23.5 19 35 19 35s12-11.5 12-20.3C31 8.2 25.6 3 19 3z" fill="#d8452b"/><path d="M12.5 17.5 19 11l6.5 6.5V24h-13z" fill="#fff"/><rect x="17" y="19" width="4" height="5" fill="#d8452b"/></svg>
+  <div><h1>Wo gibt’s<span class="q">?</span></h1><p>Regional im Donau-Ries<span class="x"> · Hofläden, Automaten &amp; Dorfläden</span></p></div>
+  <span id="count" hidden></span>
+  <button class="btn" id="editBtn" hidden aria-pressed="false">Bearbeiten</button>
+</header>
+
+<style>
+#bar{display:flex;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#q{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);font-size:16px}
+#chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:500}
+.chip svg{display:block;flex:none}
+.chip[aria-pressed=false]{opacity:.45}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:none}
+.btn.danger{color:var(--acc)}
+#listBtn{display:none}
+@media(max-width:600px){#q{flex-basis:100%}#bar .btn{flex:1}}
+@media(max-width:820px){#listBtn{display:block}}
+</style>
+
+<style>
+#main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+#map{height:100%;background:var(--sea);isolation:isolate}
+.leaflet-container{font:inherit;background:var(--sea)}
+#side{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;min-height:0}
+#grab{display:none}
+@media(max-width:820px){
+ #main{grid-template-columns:1fr}
+ #side{position:absolute;left:0;right:0;bottom:0;max-height:72%;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;z-index:500;transform:translateY(105%);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
+ #side.open{transform:none}
+ #side.full{max-height:100%;border-radius:0}
+ #side{transition:transform .25s,max-height .25s}
+ #grab{display:flex;position:sticky;top:0;z-index:2;background:var(--panel);height:36px;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+ #grab .bar{width:48px;height:5px;border-radius:9px;background:#cfc6b2}
+ #sheetX{position:absolute;right:8px;top:2px;width:40px;height:34px;border:0;background:none;font-size:20px;color:var(--mute)}
+}
+.sec{padding:16px}
+.sec h2{font-size:26px}
+.muted{color:var(--mute);font-size:14px}
+.item{display:grid;grid-template-columns:14px 1fr;gap:4px 10px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.item:hover{background:var(--bg)}
+.item svg{margin-top:3px}
+.item b{font-weight:600}
+.item span{grid-column:2;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:28px 16px;text-align:center}
+.empty h3{font-size:24px;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;color:#fff}
+dl{margin:14px 0 0;display:grid;gap:12px}
+dt{font-size:13px;color:var(--mute);font-weight:600}
+dd{margin:2px 0 0;white-space:pre-line}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.row a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.back{background:none;border:0;color:var(--green);font-weight:600;padding:12px 16px 0;min-height:44px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+form input,form select,form textarea{font-size:16px;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px}
+form textarea{min-height:90px;resize:vertical}
+.pos{font-size:14px;padding:10px 12px;border-radius:10px;background:var(--land)}
+.pos.miss{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);font-weight:600}
+</style>
+<main id="main">
+  <div id="map" aria-label="Karte Landkreis Donau-Ries"></div>
+  <div id="float"><div class="qwrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Was suchst du? Eier, Kuchen, Wurst …" aria-label="Suchen"></div><div id="chips" role="group" aria-label="Kategorien"></div></div><div id="mapload">Karte lädt …</div>
+  <aside id="side"><div id="grab"><span class="bar"></span><button id="sheetX" aria-label="Schließen">✕</button></div><div id="sidec"><div class="sec"><p class="muted">Karte wird geladen …</p></div></div></aside>
+</main>
+<nav id="nav" aria-label="Menü"><button class="nb on" id="navMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Karte</span></button><button class="nb" id="listBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span>Liste</span></button><button class="nb add" id="addBtn"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>Tipp</span></button><button class="nb" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Nähe</span></button><button class="nb" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Teilen</span></button></nav>
+</div>
+
+<style>
+#hint{position:fixed;left:50%;top:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:900;display:none;box-shadow:0 6px 20px #0004;max-width:calc(100% - 24px);text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:950;display:none;max-width:calc(100% - 24px)}
+#dlg{position:fixed;inset:0;background:#0006;z-index:960;display:none;place-items:center;padding:16px}
+#dlg div{background:var(--panel);border-radius:16px;padding:20px;max-width:360px}
+.pin{width:30px;height:38px}
+.lbl{font:600 12px Barlow,sans-serif;color:#1d2a22;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff;pointer-events:none;transform:translate(-50%,-50%);display:inline-block}
+.lbl.big{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.3px}
+.lbl.nb{color:#6b6458;font-weight:500;font-style:italic}
+.mask{fill:var(--bg);fill-opacity:.5}
+.drline{stroke:var(--green)}
+#mapload{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:600;background:var(--panel);padding:6px 14px;border-radius:99px;font-size:14px;box-shadow:0 2px 10px #0002}
+.leaflet-div-icon{background:none;border:0}
+.ge11 .lbl.nb{display:none}.lbl.off{display:none}
+.lbl.v{font-size:13px}.lbl.h{font-weight:500;font-size:12px}.lbl.d{font-weight:400;font-size:11px;color:#4a5249}
+</style>
+<div id="hint"></div>
+<div id="install" hidden></div>
+<div id="actbar" hidden><p id="actmsg"></p><div class="row" style="margin:0"><button class="btn pri" id="actOk"></button><button class="btn" id="actNo"></button></div></div>
+<div id="toast" role="status"></div>
+<div id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlgT" style="font-size:24px"></h3><p id="dlgP" class="muted"></p><div class="row"><button class="btn ghost" id="dlgNo">Abbrechen</button><button class="btn pri" id="dlgYes">Löschen</button></div></div></div>
+
+<style>
+/* ===== Freundliches Design ===== */
+:root{--bg:#fbf6ec;--panel:#fffdf8;--ink:#283229;--mute:#6f776c;--line:#eee5d3;--green:#2f6b3c;--top:#2f6b3c;--acc:#e4572e;--soft:#f4eedf;--sh:0 2px 10px rgba(80,60,20,.08),0 1px 2px rgba(80,60,20,.06)}
+body{font-family:Nunito,system-ui,sans-serif;background:var(--bg)}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+header{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff7e6 0%,#f3f7e8 100%);color:var(--green);padding:12px 16px 22px;border-bottom:0}
+header .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:26px;pointer-events:none}
+header>*{position:relative}
+header h1{font-size:34px;color:#24532f}header h1 .q{color:var(--acc)}
+header p{color:#5b6b4f;font-weight:600;opacity:1}
+#count{color:#5b6b4f;font-weight:700}
+.hbtn{background:#fff;border:1px solid #e6dcc4;color:#24532f;box-shadow:var(--sh);border-radius:14px}
+body.editing header{background:linear-gradient(180deg,#fff3c4 0%,#fdf0cc 100%)}
+#bar{background:var(--bg);border-bottom:0;padding:10px 12px 8px;gap:8px}
+.qwrap{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 14px;box-shadow:var(--sh);color:var(--mute)}
+.qwrap:focus-within{border-color:#b9cfa6;outline:3px solid #dbe9cd}
+#q{border:0;background:none;box-shadow:none;padding:8px 0;min-height:46px;flex:1;outline:none}
+@media(max-width:600px){.qwrap{flex-basis:100%}}
+.btn{border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);font-weight:700;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(228,87,46,.28)}
+.btn.ghost{box-shadow:none;background:none;border-color:transparent}
+.btn.danger{color:#c0392b}
+.chip{background:#fff;border:1px solid var(--line);box-shadow:var(--sh);font-weight:600;min-height:38px;padding:4px 14px 4px 10px}
+.chip[aria-pressed=false]{opacity:.5;box-shadow:none}
+#main{background:var(--bg)}
+#map{border-radius:0}
+#side{background:var(--panel)}
+@media(max-width:820px){#side{border-radius:24px 24px 0 0;box-shadow:0 -6px 30px rgba(60,40,10,.18);border-top:0}#side.full{border-radius:0}#grab{background:var(--panel)}}
+.sec h2{font-size:26px;color:#24532f}
+.item{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;gap:0 12px;align-items:center;margin:0 12px 10px;width:calc(100% - 24px);padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--sh)}
+.item:hover{background:#fffaf0}
+.item .bub{grid-row:1/4}
+.item b{font-size:17px;font-weight:800}
+.item span{grid-column:2;font-size:14px}
+.item em{grid-column:2;font-style:normal;font-size:16px;letter-spacing:2px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bub{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.bub svg{margin:0!important}
+.bub.big{width:64px;height:64px;border-radius:20px;flex:none}
+.hero{display:flex;align-items:center;gap:14px;margin:8px 12px 0;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--c) 10%,#fff)}
+.hero h2{font-size:28px;margin-top:6px;color:var(--ink)}
+.badge{border-radius:99px;font-size:12px;padding:3px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.acts .btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+dl.cards{gap:10px}
+dl.cards>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh)}
+dl.cards dt{font-size:13px;text-transform:none;color:var(--green);font-weight:800;margin-bottom:4px}
+.tag{background:var(--soft);border-radius:99px;font-weight:600}
+.back{color:var(--green);font-weight:800}
+.empty h3{color:#24532f}
+.tipbox{border-radius:16px;box-shadow:var(--sh)}
+form input,form select,form textarea{border-radius:12px;background:#fff}
+fieldset{border-radius:16px;background:#fff}
+.pchip{background:#fff;box-shadow:var(--sh)}
+.pchip[aria-pressed=true]{background:#2f6b3c;border-color:#2f6b3c}
+.foot{border-top:0}
+#toast{border-radius:16px;background:#283229;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#hint{background:#283229;color:#fff}
+.leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:14px!important;overflow:hidden}
+.leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;color:#283229!important}
+#mapload{border-radius:99px;box-shadow:var(--sh)}
+@media(max-width:600px){header{padding:10px 14px 20px}header h1{font-size:28px}}
+
+/* ===== Handy-Layout (überall) ===== */
+#app{grid-template-rows:auto 1fr auto!important}
+header{padding:8px 14px 16px!important;padding-top:max(8px,env(safe-area-inset-top))!important;gap:10px}
+header h1{font-size:31px!important}header p{font-size:15px!important;margin-top:2px}header p .x{display:none}
+header .logo{width:36px;height:36px}
+header .hills{height:18px}
+#editBtn{margin-left:auto;min-height:36px;padding:4px 12px;font-size:14px}
+#editBtn[aria-pressed=true]{background:#fff3c4;border-color:#e0b100;color:#5a4500}
+#main{display:block!important;position:relative;min-height:0;padding:0!important}
+#map{position:absolute;inset:0;height:auto!important;border-radius:0!important;box-shadow:none!important}
+#float{position:absolute;top:10px;left:10px;right:10px;z-index:650;display:grid;gap:8px;max-width:700px;margin:0 auto;pointer-events:none}
+#float>*{pointer-events:auto}
+#float .qwrap{box-shadow:0 4px 16px rgba(60,40,10,.14)}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+#chips::-webkit-scrollbar{display:none}
+#chips .chip{box-shadow:0 2px 8px rgba(60,40,10,.12)}
+#side{position:absolute!important;inset:0!important;max-height:none!important;z-index:700;border:0!important;border-radius:0!important;box-shadow:none!important;transform:translateY(102%);transition:transform .28s ease;max-width:720px;margin:0 auto;overflow-y:auto;padding-bottom:24px}
+#side.open{transform:none}
+#grab{display:flex!important;position:sticky;top:0;z-index:2;background:var(--panel);height:34px;align-items:center;justify-content:center;touch-action:none}
+#grab .bar{width:44px;height:5px;border-radius:9px;background:#d9cfb9}
+#sheetX{position:absolute;right:6px;top:0;width:44px;height:34px;border:0;background:none;font-size:20px;color:var(--mute)}
+#nav .nb{display:grid!important}
+#nav{display:grid;grid-template-columns:repeat(5,minmax(0,150px));justify-content:center;gap:2px;background:#fffdf8;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(80,60,20,.07);z-index:800;position:relative}
+.nb{border:0;background:none;display:grid;justify-items:center;align-content:center;gap:2px;font:700 12px Nunito,system-ui,sans-serif;color:#7a8176;min-height:54px;border-radius:14px;padding:4px 0;cursor:pointer}
+.nb svg{width:24px;height:24px}
+.nb.on{color:#24532f;background:#eef4e6}
+.nb.add i{display:grid;place-items:center;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--acc);color:#fff;box-shadow:0 4px 12px rgba(228,87,46,.35);border:3px solid #fffdf8}
+.nb.add.on{background:none;color:var(--acc)}
+.leaflet-bottom.leaflet-right{margin-bottom:6px}
+.item{grid-template-columns:44px 1fr auto!important}
+.item .km{grid-column:3;grid-row:1/3;align-self:center;font-weight:800;color:var(--green);font-size:14px;white-space:nowrap}
+.back{padding:6px 16px 0!important}
+#toast{bottom:auto!important;top:calc(env(safe-area-inset-top) + 130px);z-index:1000!important}
+#actbar{position:absolute;left:10px;right:10px;bottom:calc(var(--navh,70px) + 12px);z-index:900;max-width:560px;margin:0 auto;background:#fffdf8;border-radius:20px;padding:14px 16px;box-shadow:0 8px 28px rgba(60,40,10,.25);display:grid;gap:10px}
+#actbar[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:10px}
+#install{position:absolute;left:10px;right:10px;bottom:calc(var(--navh,70px) + 12px);z-index:880;max-width:560px;margin:0 auto;background:#fffdf8;border-radius:20px;padding:16px 16px 14px;box-shadow:0 8px 28px rgba(60,40,10,.25);border:2px solid #cfe4b8}
+#install[hidden]{display:none}#install b{font-size:18px;color:#24532f}#install p{margin:6px 0 12px;font-size:15px}
+#install .ix{position:absolute;right:6px;top:6px;border:0;background:none;width:40px;height:40px;font-size:18px;color:var(--mute)}
+.about h3{font-size:18px;margin:18px 0 4px;color:#24532f}.about p{margin:0 0 8px}
+.leaflet-top.leaflet-right{margin-top:118px}
+#layersw{display:flex;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(60,40,10,.18);overflow:hidden;margin-right:10px!important}
+#layersw button{border:0;background:#fff;font:700 13px Nunito,system-ui,sans-serif;color:#4a5249;padding:8px 10px;min-height:38px;cursor:pointer}
+#layersw button[aria-pressed=true]{background:#2f6b3c;color:#fff}
+.leaflet-control-attribution{font-size:10px;max-width:70%;line-height:1.3}
+#f:has(.savebar:not([hidden])){padding-bottom:84px}#actmsg{margin:0;font-weight:700}
+#actbar .btn{flex:1}
+.savebar{position:fixed;left:0;right:0;bottom:var(--navh,70px);max-width:720px;margin:0 auto;z-index:750;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 16px;background:#fff7e6;border-top:1px solid #f0dfb7;box-shadow:0 -6px 16px rgba(80,60,20,.08)}
+.savebar[hidden]{display:none}.savebar span{font-weight:700;color:#7a5a12;font-size:14px}
+#hint{display:none!important;top:auto!important;bottom:calc(90px + env(safe-area-inset-bottom));z-index:900}
+#mapload{top:118px!important}
+</style>
+<script src="lib/leaflet.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="geo.js"></script>
+<script>
+{
+const W='fill="#fff"',SW='fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const CATS=[
+ {id:'hofladen',n:'Hofladen',c:'#2f7d3a',g:k=>`<path ${W} d="M15 11.2c-1.4-1-4.8-1.4-5.8 1.6-.9 2.8.7 6.8 2.7 8 1 .6 2 .5 3.1-.1 1.1.6 2.1.7 3.1.1 2-1.2 3.6-5.2 2.7-8-1-3-4.4-2.6-5.8-1.6z"/><path ${SW} d="M15 11.4c0-1.6.6-2.9 2-3.6"/>`},
+ {id:'automat',n:'Verkaufsautomat',c:'#d8452b',g:k=>`<path ${W} d="M10 7.5h10v15H10z"/><path fill="${k}" d="M11.8 9.5h6.4v6h-6.4zM11.8 17.5h2.4v1.6h-2.4zM15.8 17.5h2.4v1.6h-2.4zM11.8 20h6.4v1.2h-6.4z"/>`},
+ {id:'dorfladen',n:'Dorfladen',c:'#2b62a8',g:k=>`<path ${W} d="M6.8 15.6 15 8.2l8.2 7.4h-2.1v6.9H8.9v-6.9z"/><path fill="${k}" d="M13.4 17.4h3.2v5.1h-3.2z"/>`},
+ {id:'box',n:'Dorfladenbox',c:'#b8407a',g:k=>`<path ${W} d="M15 7.6l7.4 3.7v8.4L15 23.4l-7.4-3.7v-8.4z"/><path fill="none" stroke="${k}" stroke-width="1.4" stroke-linejoin="round" d="M7.9 11.5 15 15l7.1-3.5M15 15v8"/>`},
+ {id:'sonst',n:'Sonstiges',c:'#5f6b62',g:k=>`<circle ${W} cx="10.5" cy="14.5" r="1.8"/><circle ${W} cx="15" cy="14.5" r="1.8"/><circle ${W} cx="19.5" cy="14.5" r="1.8"/>`}];
+const pinSvg=(c,w,h)=>`<svg width="${w}" height="${h}" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 1C7.3 1 1 7 1 14.4 1 24.6 15 37 15 37s14-12.4 14-22.6C29 7 22.7 1 15 1z" fill="${c.c}" stroke="#fff" stroke-width="2"/>${c.g(c.c)}</svg>`;
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let places=[],db=null,canWrite=true,active=new Set(CATS.map(c=>c.id)),view={m:'list'},markers={},draft=null,draftMk=null,picking=false;
+
+/* ---- Karte ---- */
+const b=GEO.b;
+const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:9,maxZoom:19,maxBounds:[[b[1]-.4,b[0]-.6],[b[3]+.4,b[2]+.6]],zoomSnap:.5});
+L.control.zoom({position:'bottomright'}).addTo(map);map.fitBounds([[b[1],b[0]],[b[3],b[2]]],{paddingTopLeft:[10,120],paddingBottomRight:[10,10]});
+map.attributionControl.setPrefix(false).addAttribution('Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende');
+const ll=r=>r.map(([x,y])=>[y,x]);
+const polyLL=(g,t)=>t==='MultiPolygon'?g.map(p=>p.map(ll)):g.map(ll);
+const isDark=()=>false; /* immer helle Karte mit dunkler Schrift, auf allen Geräten gleich */
+const PAL={l:{bg:'#f5f0e3',W:'#cfe6bd',A:'#a6d5ef',R:'#ece1cc',F:'#efe3c6',I:'#e6dfe6',wl:'#86bde0',rl:'#a09a8e',cs:'#cbc2ad',n:'#fff',u:'#fff',t:'#fff',s:'#f8e6a2',p:'#f4c872',m:'#ea9467'},
+ d:{bg:'#1a241e',W:'#213428',A:'#1e3a4e',R:'#2b332d',F:'#2c3229',I:'#2e2c34',wl:'#3d79a0',rl:'#6e6a62',cs:'#0f1612',n:'#3f4b43',u:'#465249',t:'#525e55',s:'#706635',p:'#7d5e2e',m:'#8c4f33'}};
+/* Vektordaten aus OpenStreetMap: Straßen, Ortsflächen, Wald, Gewässer */
+let F=null,G=null;const GN=96;
+const merc=(la,lo)=>{const x=(lo+180)/360*256,s=Math.sin(la*Math.PI/180);return[x,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256]};
+function buildIndex(Lyr){F={};const all=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const c in Lyr){F[c]=Lyr[c].map(str=>{const v=str.split(',');let la=0,lo=0;const a=new Float64Array(v.length);let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;
+  for(let i=0;i<v.length;i+=2){la+=+v[i];lo+=+v[i+1];const[x,y]=merc(la/1e5,lo/1e5);a[i]=x;a[i+1]=y;if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y}
+  if(bx0<x0)x0=bx0;if(by0<y0)y0=by0;if(bx1>x1)x1=bx1;if(by1>y1)y1=by1;const f={a,bb:[bx0,by0,bx1,by1],c};all.push(f);return f})}
+ G={x0,y0,cw:(x1-x0)/GN||1,ch:(y1-y0)/GN||1,cells:[]};
+ all.forEach((f,i)=>{f.i=i;const[c0,r0,c1,r1]=cellR(f.bb);for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)(G.cells[r*GN+c]||(G.cells[r*GN+c]=[])).push(f)})}
+const cl=(v,m)=>Math.max(0,Math.min(m-1,Math.floor(v)));
+function cellR(bb){return[cl((bb[0]-G.x0)/G.cw,GN),cl((bb[1]-G.y0)/G.ch,GN),cl((bb[2]-G.x0)/G.cw,GN),cl((bb[3]-G.y0)/G.ch,GN)]}
+const ORDER=['W','R','F','I','A','b','w','r','u','n','t','s','p','m'];
+const ROADW={m:7,p:6,s:5.2,t:4.6,u:3.6,n:3.2},MINZ={n:13,u:11.5,t:9,b:12.5,F:11,I:10};
+function drawTile(ctx,co,dpr){const P=isDark()?PAL.d:PAL.l,z=co.z,sc=2**z,ox=co.x*256,oy=co.y*256;ctx.scale(dpr,dpr);ctx.fillStyle=P.bg;ctx.fillRect(0,0,256,256);if(!G)return;
+ const pad=12/sc,tb=[ox/sc-pad,oy/sc-pad,(ox+256)/sc+pad,(oy+256)/sc+pad];if(tb[2]<G.x0||tb[3]<G.y0)return;
+ const[c0,r0,c1,r1]=cellR(tb),seen=new Set(),by={};
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const cell=G.cells[r*GN+c];if(cell)for(const f of cell){if(seen.has(f.i))continue;seen.add(f.i);const q=f.bb;if(q[2]<tb[0]||q[0]>tb[2]||q[3]<tb[1]||q[1]>tb[3])continue;(by[f.c]||(by[f.c]=[])).push(f)}}
+ const path=f=>{const a=f.a;ctx.moveTo(a[0]*sc-ox,a[1]*sc-oy);for(let i=2;i<a.length;i+=2)ctx.lineTo(a[i]*sc-ox,a[i+1]*sc-oy)};
+ const k=2**((z-14)*.6);ctx.lineCap='round';ctx.lineJoin='round';
+ for(const c of ['W','R','F','I','A']){if(!by[c]||z<(MINZ[c]||0))continue;ctx.beginPath();by[c].forEach(f=>{path(f);ctx.closePath()});ctx.fillStyle=P[c];ctx.fill()}
+ for(const c of ['b','w']){if(!by[c]||z<(MINZ[c]||0))continue;ctx.beginPath();by[c].forEach(path);ctx.strokeStyle=P.wl;ctx.lineWidth=c==='w'?Math.max(1.4,6*k):Math.max(.7,1.8*k);ctx.stroke()}
+ if(by.r&&z>=10){ctx.beginPath();by.r.forEach(path);ctx.strokeStyle=P.rl;ctx.lineWidth=Math.max(1,2*k);ctx.setLineDash(z>=13?[6,5]:[]);ctx.stroke();ctx.setLineDash([])}
+ const rs=['u','n','t','s','p','m'].filter(c=>by[c]&&z>=(MINZ[c]||0));
+ if(z>=11.5)for(const c of rs){ctx.beginPath();by[c].forEach(path);ctx.strokeStyle=P.cs;ctx.lineWidth=Math.max(.8,ROADW[c]*k)+1.6;ctx.stroke()}
+ for(const c of rs){ctx.beginPath();by[c].forEach(path);ctx.strokeStyle=z<11.5&&(c==='t'||c==='u'||c==='n')?P.cs:P[c];ctx.lineWidth=Math.max(c==='m'||c==='p'?1.4:.7,ROADW[c]*k);ctx.stroke()}}
+const Vec=L.GridLayer.extend({createTile(co){const t=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1);t.width=t.height=256*d;drawTile(t.getContext('2d'),co,d);return t}});
+const base=new Vec({updateWhenZooming:false,keepBuffer:3}).addTo(map);
+/* Amtliche Detailkarte und Luftbild der Bayerischen Vermessungsverwaltung (frei nutzbar, CC BY 4.0) */
+const BY='https://wmtsod{s}.bayernwolke.de/wmts/{l}/smerc/{z}/{x}/{y}',byOpt={subdomains:'123456789',maxZoom:19,maxNativeZoom:19,keepBuffer:2,crossOrigin:true};
+const byKarte=L.tileLayer(BY,{...byOpt,l:'by_webkarte',attribution:'© Datenquellen: Bayerische Vermessungsverwaltung, GeoBasis-DE / BKG 2023 – Daten verändert'});
+const byLuft=L.tileLayer(BY,{...byOpt,l:'by_dop',attribution:'© Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG)'});
+const byLabel=L.tileLayer(BY,{...byOpt,l:'by_label'});
+let mapMode='karte';try{mapMode=localStorage.getItem('rdr-mapmode')||'karte'}catch(e){}
+const DETAIL_Z=14,LUFT_Z=11;
+let detailOn=false;
+function updLayers(){const z=map.getZoom();const want=mapMode==='luft'?(z>=LUFT_Z?'luft':null):(z>=DETAIL_Z?'karte':null);
+ const on=l=>{if(!map.hasLayer(l))l.addTo(map)},off=l=>{if(map.hasLayer(l))map.removeLayer(l)};
+ if(want==='karte'){on(byKarte);off(byLuft);off(byLabel)}else if(want==='luft'){on(byLuft);on(byLabel);off(byKarte)}else{off(byKarte);off(byLuft);off(byLabel)}
+ detailOn=!!want;document.querySelectorAll('#layersw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===mapMode));if(typeof declutter==='function')declutter()}
+const LayerSw=L.Control.extend({options:{position:'topright'},onAdd(){const d=L.DomUtil.create('div','');d.id='layersw';d.innerHTML='<button data-l="karte" aria-pressed="true">🗺️ Karte</button><button data-l="luft" aria-pressed="false">🛰️ Luftbild</button>';
+ L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mapMode=b.dataset.l;try{localStorage.setItem('rdr-mapmode',mapMode)}catch(x){}
+  if(mapMode==='luft'&&map.getZoom()<LUFT_Z)map.setZoom(13);updLayers()});return d}});
+new LayerSw().addTo(map);map.on('zoomend',updLayers);setTimeout(updLayers,0);
+/* außerhalb des Landkreises abgeblendet */
+const ring=GEO.dr[0];
+L.polygon([[[b[1]-3,b[0]-4],[b[1]-3,b[2]+4],[b[3]+3,b[2]+4],[b[3]+3,b[0]-4]],ll(ring)],{className:'mask',stroke:false,fillOpacity:1,interactive:false}).addTo(map);
+const dr=L.polygon(ll(ring),{className:'drline',weight:3,fill:false,interactive:false}).addTo(map);
+const repaint=()=>base.redraw();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',repaint);
+new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+let PLACES=[],ORTE=[];
+const RK=['big','v','h','d'];
+/* Ortsnamen werden auf eine eigene Zeichenfläche gemalt: schwarze Schrift mit weißem Rand.
+   So können Dunkelmodus-Funktionen von Handy-Browsern die Schrift nicht umfärben. */
+let LBL=[];const NB=GEO.nb.map(n=>({n:n.n,r:-1,la:n.c[0],lo:n.c[1]}));
+map.createPane('labels');const lp=map.getPane('labels');lp.style.zIndex=450;lp.style.pointerEvents='none';
+const lc=document.createElement('canvas');lc.style.position='absolute';lp.appendChild(lc);
+function addLabels(P){PLACES=P;LBL=P.map(([n0,r,la,lo,inD])=>({n:n0.replace(/ in Bayern$| \(Schwaben\)$| an der Donau$| \(Donau\)$/,''),r,inD,la,lo}));
+ LBL.sort((a,b)=>a.r-b.r||b.inD-a.inD);
+ ORTE=[...new Set(P.filter(p=>p[4]&&p[1]<=2).map(p=>p[0]))].sort((a,b)=>a.localeCompare(b,'de'));const dl=$('#orte');if(dl)dl.innerHTML=ORTE.map(o=>`<option value="${esc(o)}">`).join('');declutter()}
+const MINLZ=[[9,10.5],[11.5,13],[14,15],[16,17]]; // [im Landkreis, außerhalb] je Rang: Stadt, Dorf, Weiler, Einzelhof
+const FONT=r=>r===0?'700 15px "Barlow Condensed",Barlow,sans-serif':r===1?'600 13px Barlow,sans-serif':r===2?'500 12px Barlow,sans-serif':r===3?'400 11px Barlow,sans-serif':'italic 500 12px Barlow,sans-serif';
+let dcq=0;function declutter(){if(dcq)return;dcq=requestAnimationFrame(()=>{dcq=0;const z=map.getZoom(),sz=map.getSize(),dpr=Math.min(2,devicePixelRatio||1),boxes=[];
+ L.DomUtil.setPosition(lc,map.containerPointToLayerPoint([0,0]));lc.width=sz.x*dpr;lc.height=sz.y*dpr;lc.style.width=sz.x+'px';lc.style.height=sz.y+'px';lc.style.visibility='';
+ const ctx=lc.getContext('2d');ctx.scale(dpr,dpr);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ const placed=[];for(const id of Object.keys(markers).sort()){const mk=markers[id],el=mk.getElement(),pt=map.latLngToContainerPoint(mk.getLatLng());
+  /* Pins an fast gleicher Stelle nebeneinander auffächern, damit keiner verdeckt ist */
+  let dx=0;const near=placed.filter(q=>Math.abs(q.x-pt.x)<30&&Math.abs(q.y-pt.y)<30);if(near.length){const n=near.length;dx=(n%2?1:-1)*Math.ceil(n/2)*30}
+  if(el){if(el.dataset.ml===undefined)el.dataset.ml=el.style.marginLeft;el.style.marginLeft=dx?(parseFloat(el.dataset.ml||0)+dx)+'px':el.dataset.ml}placed.push({x:pt.x,y:pt.y});
+  boxes.push([pt.x+dx-15,pt.y-38,pt.x+dx+15,pt.y])}
+ const np=boxes.length,ov=(b,o)=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1],hit=(b,town)=>boxes.some((o,i)=>(!town||i>=np)&&ov(b,o));
+ const draw=(l,x,y)=>{ctx.font=FONT(l.r);ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.strokeText(l.n,x,y);ctx.fillStyle=l.r<0?'#6b6458':l.r===3?'#4a5249':'#1d2a22';ctx.fillText(l.n,x,y)};
+ const list=detailOn?[]:(z<11?NB.concat(LBL):LBL);
+ for(const l of list){if(l.r>=0&&z<MINLZ[l.r][l.inD?0:1])continue;const pt=map.latLngToContainerPoint([l.la,l.lo]);if(pt.x<-80||pt.y<-30||pt.x>sz.x+80||pt.y>sz.y+30)continue;
+  ctx.font=FONT(l.r);const fs=l.r===0?15:l.r===1?13:12,w=ctx.measureText(l.n).width+8,h=fs+6;
+  if(l.r<0){draw(l,pt.x,pt.y);continue}
+  /* Wenn ein Pin im Weg ist: Namen daneben, darunter oder darüber setzen statt ausblenden */
+  const cands=[[0,0],[0,h/2+6],[w/2+19,-19],[-w/2-19,-19],[0,-38-h/2-4],[w/2+19,0],[-w/2-19,0],[0,h+10]];
+  const box=([dx,dy])=>[pt.x+dx-w/2,pt.y+dy-h/2,pt.x+dx+w/2,pt.y+dy+h/2];
+  let c=cands.find(o=>!hit(box(o),false));if(!c&&l.r===0&&!hit(box([0,0]),true))c=[0,0];
+  if(c){boxes.push(box(c));draw(l,pt.x+c[0],pt.y+c[1])}}})}
+map.on('zoomend moveend resize',declutter);map.on('zoomstart',()=>{lc.style.visibility='hidden'});
+if(document.fonts)document.fonts.ready.then(declutter);
+(async()=>{const st=$('#mapload');try{const r=await fetch('map.json');const rd=r.body.getReader();const ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;st.textContent=`Karte lädt … ${(n/1048576).toFixed(1)} MB`}
+ const d=JSON.parse(new TextDecoder().decode(await new Blob(ch).arrayBuffer()));buildIndex(d.L);addLabels(d.P);base.redraw();st.remove()}catch(e){st.textContent='Straßenkarte konnte nicht geladen werden.'}})();
+
+const pinIcon=(cat,sel)=>{const c=CAT[cat]||CAT.sonst,s=sel?1.25:1;return L.divIcon({className:'',iconSize:[30*s,38*s],iconAnchor:[15*s,38*s],html:pinSvg(c,30*s,38*s)})};
+
+/* ---- Filter & Suche ---- */
+$('#chips').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="true" data-c="${c.id}">${pinSvg(c,18,23)}${esc(c.n)}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const t=e.target.closest('.chip');if(!t)return;const id=t.dataset.c;
+ if(active.size===CATS.length){active=new Set([id])}else if(active.has(id)){active.delete(id);if(!active.size)active=new Set(CATS.map(c=>c.id))}else active.add(id);
+ document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',active.has(x.dataset.c)));render()});
+$('#q').addEventListener('input',render);
+/* ---- Angebot, Bezahlung, Öffnungszeiten ---- */
+const PROD=[{"g":"Milch & Eier","id":"eier","i":"🥚","n":"Eier"},{"g":"Milch & Eier","id":"milch","i":"🥛","n":"Milch"},{"g":"Milch & Eier","id":"kaese","i":"🧀","n":"Käse"},{"g":"Milch & Eier","id":"joghurt","i":"🥣","n":"Joghurt & Quark"},{"g":"Milch & Eier","id":"butter","i":"🧈","n":"Butter"},{"g":"Fleisch & Fisch","id":"fleisch","i":"🥩","n":"Frischfleisch"},{"g":"Fleisch & Fisch","id":"wurst","i":"🌭","n":"Wurst & Schinken"},{"g":"Fleisch & Fisch","id":"gefluegel","i":"🍗","n":"Geflügel"},{"g":"Fleisch & Fisch","id":"wild","i":"🦌","n":"Wild"},{"g":"Fleisch & Fisch","id":"lamm","i":"🐑","n":"Lamm"},{"g":"Fleisch & Fisch","id":"fisch","i":"🐟","n":"Fisch"},{"g":"Backwaren","id":"brot","i":"🍞","n":"Brot & Semmeln"},{"g":"Backwaren","id":"gebaeck","i":"🥨","n":"Brezen & Gebäck"},{"g":"Backwaren","id":"kuchen","i":"🍰","n":"Kuchen & Torten"},{"g":"Backwaren","id":"semmeln","i":"🥪","n":"Belegte Semmeln"},{"g":"Obst & Gemüse","id":"obst","i":"🍎","n":"Obst"},{"g":"Obst & Gemüse","id":"beeren","i":"🍓","n":"Beeren"},{"g":"Obst & Gemüse","id":"gemuese","i":"🥕","n":"Gemüse"},{"g":"Obst & Gemüse","id":"kartoffeln","i":"🥔","n":"Kartoffeln"},{"g":"Obst & Gemüse","id":"spargel","i":"🌱","n":"Spargel"},{"g":"Obst & Gemüse","id":"salat","i":"🥬","n":"Salat & Kräuter"},{"g":"Vorrat & Süßes","id":"nudeln","i":"🍝","n":"Nudeln & Spätzle"},{"g":"Vorrat & Süßes","id":"mehl","i":"🌾","n":"Mehl & Getreide"},{"g":"Vorrat & Süßes","id":"honig","i":"🍯","n":"Honig"},{"g":"Vorrat & Süßes","id":"eingemachtes","i":"🫙","n":"Marmelade & Eingemachtes"},{"g":"Vorrat & Süßes","id":"oel","i":"🫒","n":"Öle & Essig"},{"g":"Vorrat & Süßes","id":"gewuerze","i":"🧂","n":"Gewürze"},{"g":"Vorrat & Süßes","id":"nuesse","i":"🥜","n":"Nüsse & Trockenobst"},{"g":"Vorrat & Süßes","id":"suesses","i":"🍫","n":"Süßes & Schokolade"},{"g":"Vorrat & Süßes","id":"snacks","i":"🍿","n":"Snacks"},{"g":"Vorrat & Süßes","id":"fertig","i":"🍲","n":"Fertiggerichte & Suppen"},{"g":"Vorrat & Süßes","id":"tk","i":"🧊","n":"Tiefkühlware"},{"g":"Vorrat & Süßes","id":"eis","i":"🍦","n":"Eis"},{"g":"Getränke","id":"getraenke","i":"🧃","n":"Säfte"},{"g":"Getränke","id":"wasser","i":"💧","n":"Wasser & Limo"},{"g":"Getränke","id":"kaffee","i":"🫖","n":"Kaffee & Tee"},{"g":"Getränke","id":"bier","i":"🍺","n":"Bier"},{"g":"Getränke","id":"wein","i":"🍷","n":"Wein"},{"g":"Getränke","id":"alkohol","i":"🥃","n":"Schnaps & Likör"},{"g":"Haushalt & Geschenke","id":"bedarf","i":"🛒","n":"Täglicher Bedarf"},{"g":"Haushalt & Geschenke","id":"hygiene","i":"🧴","n":"Drogerie & Hygiene"},{"g":"Haushalt & Geschenke","id":"seife","i":"🧼","n":"Seifen & Naturkosmetik"},{"g":"Haushalt & Geschenke","id":"nachfuell","i":"♻️","n":"Nachfüllstation"},{"g":"Haushalt & Geschenke","id":"schreib","i":"✏️","n":"Schreibwaren & Zeitschriften"},{"g":"Haushalt & Geschenke","id":"tabak","i":"🚬","n":"Tabakwaren"},{"g":"Haushalt & Geschenke","id":"deko","i":"🕯️","n":"Deko"},{"g":"Haushalt & Geschenke","id":"geschenke","i":"🎁","n":"Geschenkartikel"},{"g":"Haushalt & Geschenke","id":"koerbe","i":"🧺","n":"Geschenkkörbe"},{"g":"Haushalt & Geschenke","id":"gutscheine","i":"🎟️","n":"Gutscheine"},{"g":"Haushalt & Geschenke","id":"blumen","i":"💐","n":"Blumen & Pflanzen"},{"g":"Haushalt & Geschenke","id":"holz","i":"🪵","n":"Brennholz"},{"g":"Haushalt & Geschenke","id":"tier","i":"🐾","n":"Tierfutter"},{"g":"Service","id":"cafe","i":"☕","n":"Café"},{"g":"Service","id":"fruehstueck","i":"🥐","n":"Frühstück"},{"g":"Service","id":"heiss","i":"🔥","n":"Heiße Theke"},{"g":"Service","id":"mittag","i":"🍽️","n":"Mittagstisch"},{"g":"Service","id":"post","i":"📮","n":"Poststelle"},{"g":"Service","id":"liefer","i":"🚚","n":"Lieferservice"},{"g":"Service","id":"bestell","i":"📱","n":"Bestellservice"},{"g":"Service","id":"party","i":"🎉","n":"Partyservice"},{"g":"Service","id":"geld","i":"🏧","n":"Bargeld abheben"},{"g":"Service","id":"lotto","i":"🍀","n":"Lotto"},{"g":"Service","id":"treff","i":"💬","n":"Treffpunkt & Sitzplätze"},{"g":"Service","id":"bio","i":"🌿","n":"Bio-Angebot"},{"g":"Service","id":"park","i":"🅿️","n":"Parkplatz"}];
+const PGROUPS=["Milch & Eier", "Fleisch & Fisch", "Backwaren", "Obst & Gemüse", "Vorrat & Süßes", "Getränke", "Haushalt & Geschenke", "Service"];
+const PRODM=Object.fromEntries(PROD.map(x=>[x.id,x]));
+const PAY=[{id:'bar',i:'💶',n:'Bargeld'},{id:'karte',i:'💳',n:'Kartenzahlung'},{id:'vertrauen',i:'🤝',n:'Kasse des Vertrauens'}];
+const PAYM=Object.fromEntries(PAY.map(x=>[x.id,x]));
+const ALWAYS=['automat','box'];
+const DAYS=[['mo','Mo'],['di','Di'],['mi','Mi'],['do','Do'],['fr','Fr'],['sa','Sa'],['so','So']];
+const arr=v=>Array.isArray(v)?v:[];
+const hm=t=>t.replace(/^0(\d)/,'$1');
+function planText(plan){if(!plan)return'';const key=d=>(plan[d]||[]).filter(r=>r[0]&&r[1]).map(r=>hm(r[0])+'–'+hm(r[1])).join(' und ');
+ const out=[];let i=0;while(i<7){const k=key(DAYS[i][0]);let j=i;while(j+1<7&&key(DAYS[j+1][0])===k)j++;
+  if(k)out.push((j>i?(j===i+1?DAYS[i][1]+', '+DAYS[j][1]:DAYS[i][1]+'–'+DAYS[j][1]):DAYS[i][1])+' '+k+' Uhr');i=j+1}
+ return out.join('\n')}
+function fullAdr(p){const a=(p.adresse||'').trim(),o=(p.ort||'').trim(),z=(p.plz||'').trim();if(/\d{5}/.test(a)||(o&&a.includes(o)&&!z))return a;const tail=[z,o].filter(Boolean).join(' ');return [a,tail].filter(Boolean).join(', ')}
+function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)|([\w.+-]+@[\w-]+\.[\w.-]+)|(\+?\d[\d ()\/-]{5,}\d)/g,(m,u,e,ph)=>{
+ if(u){const href=u.startsWith('http')?u:'https://'+u;return `<a href="${href.replace(/[.,;)]+$/,'')}" target="_blank" rel="noopener">${u}</a>`}
+ if(e)return `<a href="mailto:${e}">${e}</a>`;const d=ph.replace(/[^\d+]/g,'');return d.length>=6?`<a href="tel:${d}">${ph}</a>`:ph})}
+const zeitenOf=p=>ALWAYS.includes(p.typ)||p.rund?'Rund um die Uhr':(p.zeiten||'');
+const chip=(x,on,a)=>`<button type="button" class="pchip" data-a="${a}" data-v="${x.id}" aria-pressed="${on}"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</button>`;
+const visible=()=>{const q=$('#q').value.trim().toLowerCase();return places.filter(p=>active.has(p.typ in CAT?p.typ:'sonst')&&(!q||[p.name,p.ort,p.plz,p.adresse,p.angebot,CAT[p.typ]?.n,...arr(p.produkte).map(x=>PRODM[x]?.n)].join(' ').toLowerCase().includes(q)))};
+
+/* ---- Darstellung ---- */
+const side=$('#side'),sc=$('#sidec');
+const openSide=o=>{side.classList.toggle('open',o);if(!o)side.classList.remove('full');side.style.transform='';if(typeof navSet==='function')navSet()};
+/* Blatt am Griff nach oben ziehen = groß, nach unten wischen = klein bzw. schließen */
+{let y0=null,dy=0,t0=0,fromGrab=false;
+ side.addEventListener('touchstart',e=>{if(!mob())return;fromGrab=!!e.target.closest('#grab');if(!fromGrab&&side.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+ side.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<0&&fromGrab){e.preventDefault();return}if(dy<=0||(!fromGrab&&side.scrollTop>0)){if(!fromGrab)y0=null;side.style.transform='';return}
+  e.preventDefault();side.style.transition='none';side.style.transform=`translateY(${dy}px)`},{passive:false});
+ side.addEventListener('touchend',()=>{if(y0===null)return;side.style.transition='';const fast=dy>40&&Date.now()-t0<250;
+  if(fromGrab&&dy<-40){side.classList.add('full');side.style.transform=''}
+  else if(fromGrab&&Math.abs(dy)<6&&Date.now()-t0<300){side.classList.toggle('full');side.style.transform=''}
+  else if(dy>90||fast){if(picking){side.style.transform='';}else if(side.classList.contains('full')){side.classList.remove('full');side.style.transform=''}else openSide(false)}
+  else side.style.transform='';y0=null;dy=0})}
+$('#sheetX').onclick=()=>openSide(false);
+function syncMarkers(){setTimeout(declutter,0);const vis=new Set(visible().map(p=>p.id));
+ for(const id in markers){if(!places.find(p=>p.id===id)||!vis.has(id)){markers[id].remove();delete markers[id]}}
+ places.forEach(p=>{if(!vis.has(p.id)||typeof p.lat!=='number')return;const sel=view.m==='detail'&&view.id===p.id;
+  if(!markers[p.id]){const mk=markers[p.id]=L.marker([p.lat,p.lng],{icon:pinIcon(p.typ,sel),title:p.name,riseOnHover:true,draggable:true}).on('click',e=>{if(picking){setDraftPos(e.latlng.lat,e.latlng.lng);return}if(!pendingMove)show(p.id)}).on('dragend',()=>onPinDrag(p,mk)).addTo(map)}
+  else if(pendingMove?.id!==p.id){markers[p.id].setLatLng([p.lat,p.lng]).setIcon(pinIcon(p.typ,sel))}
+  const dg=markers[p.id].dragging;if(dg){if(typeof isEdit==='function'&&isEdit())dg.enable();else dg.disable()}
+  markers[p.id].setZIndexOffset(sel?1000:0)})}
+/* ---- Zustand: Supabase, Ersteller-Modus ---- */
+const CFG=window.APP_CONFIG||{};
+const sb=(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
+let admin=false,editing=false,tips=[],tipFrom=null,user=null;
+try{editing=localStorage.getItem('rdr-edit')==='1'}catch(e){}
+const mob=()=>true; /* überall dasselbe Handy-Layout */
+const fmtDate=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleDateString('de-DE')};
+const isEdit=()=>admin&&editing;
+
+function render(){syncMarkers();$('#count').textContent=places.length?`${places.length} ${places.length===1?'Ort':'Orte'}`:'';
+ $('#addBtn span').textContent=isEdit()?'Neuer Ort':'Tipp';navSet();
+ $('#editBtn').hidden=!admin;$('#editBtn').setAttribute('aria-pressed',isEdit());$('#editBtn').textContent='Bearbeiten';$('#editBtn').title=isEdit()?'Bearbeitungsmodus ist an, zum Ausschalten tippen':'Bearbeitungsmodus einschalten';
+ document.body.classList.toggle('editing',isEdit());
+ if(view.m==='list')renderList();else if(view.m==='detail')renderDetail();else if(view.m==='tips')renderTips();else if(view.m==='share')renderShare();else if(view.m==='login')renderLogin();else if(view.m==='about')renderAbout()}
+
+function footer(){return `<div class="foot"><button class="link" data-a="about">Hinweise &amp; Haftungsausschluss</button><br>${sb?'':`<p class="muted">Demo-Modus: Die Orte kommen aus der Datei orte.json. Sobald Supabase eingerichtet ist, kommen sie aus der Datenbank.</p>`}
+ ${admin?`<p class="muted">Angemeldet als ${esc(user?.email||'Ersteller')}</p><div class="row" style="margin-top:6px"><button class="btn" data-a="logout">Abmelden</button></div>`:(sb?`<button class="link" data-a="login">Ersteller-Login</button>`:'')}</div>`}
+
+function renderList(){const near=view.near&&me;const v=visible().sort(near?(a,b)=>km(me,a)-km(me,b):(a,b)=>(a.ort||'').localeCompare(b.ort||'','de')||(a.name||'').localeCompare(b.name||'','de'));
+ const tipBox=admin?`<button class="tipbox" data-a="tips"><b>${tips.length} ${tips.length===1?'neuer Tipp':'neue Tipps'}</b><span>Ansehen und als Ort übernehmen ›</span></button>`:'';
+ if(!places.length){sc.innerHTML=tipBox+`<div class="empty"><h3>Noch keine Orte</h3><p class="muted">${isEdit()?'Trag den ersten Ort ein.':'Kennst du einen Hofladen, Automaten oder Dorfladen? Schick uns einen Tipp.'}</p><div class="row" style="justify-content:center"><button class="btn pri" data-a="add">${isEdit()?'+ Ersten Ort eintragen':'Tipp geben'}</button></div></div>`+footer();return}
+ sc.innerHTML=tipBox+`<div class="sec" style="padding-bottom:8px"><h2>${near?'In deiner Nähe':v.length===places.length?'Alle Orte':v.length+' Treffer'}</h2><p class="muted">${near?'Sortiert nach Entfernung zu deinem Standort.':v.length===places.length?places.length+' Orte im Donau-Ries. Antippen für Adresse, Angebot und Route.':'Antippen für Adresse, Angebot und Route.'}</p></div>`+
+ (v.length?v.map(p=>{const c=CAT[p.typ]||CAT.sonst,adr=fullAdr(p);return `<button class="item" data-id="${esc(p.id)}"><i class="bub" style="--c:${c.c}">${pinSvg(c,22,28)}</i><b>${esc(p.name)}</b><span>${esc(adr||c.n)}</span>${me?`<small class="km">${fmtKm(km(me,p))}</small>`:''}</button>`}).join(''):`<p class="sec muted">Nichts gefunden. Probier einen anderen Suchbegriff oder schalte weitere Kategorien ein.</p>`)
+ +`<div class="sec"><p class="muted">Fehlt etwas oder hat sich etwas geändert?</p><div class="row" style="margin-top:6px"><button class="btn" data-a="tip">Tipp geben</button></div></div>`+footer()}
+
+function renderDetail(){const p=places.find(x=>x.id===view.id);if(!p){view={m:'list'};return render()}
+ const c=CAT[p.typ]||CAT.sonst,dest=`${p.lat},${p.lng}`; /* Route genau zum Pin */
+ const all=arr(p.produkte).map(x=>PRODM[x]).filter(Boolean),pr=all.filter(x=>x.g!=='Service'),sv=all.filter(x=>x.g==='Service'),pay=arr(p.bezahlarten).map(x=>PAYM[x]).filter(Boolean),z=zeitenOf(p);
+ const tags=l=>`<div class="tags">${l.map(x=>`<span class="tag"><span aria-hidden="true">${x.i}</span>${esc(x.n)}</span>`).join('')}</div>`;
+ const hin=p.hinweis?linkify(p.hinweis):'';
+ const txt=(p.hinweis||'')+' '+(p.angebot||''),tel=(txt.match(/\+?\d[\d ()\/-]{5,}\d/)||[])[0],web=(txt.match(/https?:\/\/[^\s<]+|www\.[^\s<]+/)||[])[0];
+ sc.innerHTML=`<button class="back" data-a="dback">‹ ${view.from==='list'?(view.near?'In deiner Nähe':'Alle Orte'):'Zur Karte'}</button><div class="hero" style="--c:${c.c}"><i class="bub big">${pinSvg(c,34,43)}</i><div><span class="badge" style="background:${c.c}">${esc(c.n)}</span><h2>${esc(p.name)}</h2></div></div><div class="sec" style="padding-top:4px"><p class="muted" style="margin:4px 0 0">${esc(fullAdr(p))}</p>
+ <div class="acts"><a class="btn pri" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving" target="_blank" rel="noopener">🧭 Route in Google Maps</a>${tel?`<a class="btn" href="tel:${tel.replace(/[^\d+]/g,'')}">📞 Anrufen</a>`:''}${web?`<a class="btn" href="${esc((web.startsWith('http')?web:'https://'+web).replace(/[.,;)]+$/,''))}" target="_blank" rel="noopener">🌐 Webseite</a>`:''}</div>
+ <dl class="cards">${pr.length||p.angebot?`<div><dt>Was gibt es?</dt><dd>${pr.length?tags(pr):''}${p.angebot?`<span class="pre">${linkify(p.angebot)}</span>`:''}</dd></div>`:''}
+ ${sv.length?`<div><dt>Service</dt><dd>${tags(sv)}</dd></div>`:''}
+ ${z?`<div><dt>Wann geöffnet?</dt><dd>${esc(z)}</dd></div>`:''}
+ ${pay.length?`<div><dt>Bezahlung</dt><dd>${tags(pay)}</dd></div>`:(p.bezahlung?`<div><dt>Bezahlung</dt><dd>${esc(p.bezahlung)}</dd></div>`:'')}
+ ${hin?`<div><dt>Hinweis</dt><dd>${hin}</dd></div>`:''}</dl>
+ ${isEdit()?`<div class="row"><button class="btn" data-a="edit">Bearbeiten</button><button class="btn ghost danger" data-a="del">Löschen</button></div>`:`<div class="row"><button class="btn ghost" data-a="tipfix">Fehler melden</button></div>`}
+ ${p.geaendert?`<p class="muted" style="margin-top:16px">Zuletzt aktualisiert am ${esc(fmtDate(p.geaendert))}</p>`:''}</div>`}
+
+function show(id,from){const near=view.near;view={m:'detail',id,from:from||'map',near};render();openSide(true);const p=places.find(x=>x.id===id);if(p)map.setView([p.lat,p.lng],Math.max(map.getZoom(),13),{animate:false});side.scrollTop=0}
+
+/* ---- Formular: Ort (Ersteller) und Tipp (alle) ---- */
+const orteOpts=()=>ORTE.map(o=>`<option value="${esc(o)}">`).join('');
+function formShell(title,sub,fields,submit){return `<button class="back" data-a="cancel">‹ Abbrechen</button><div class="sec" style="padding-top:6px"><h2>${title}</h2><p class="muted" style="margin:4px 0 14px">${sub}</p><form id="f" novalidate><div id="pos"></div>${fields}<div class="row"><button class="btn pri" type="submit">${submit}</button><button class="btn ghost" type="button" data-a="cancel">Abbrechen</button></div><div class="savebar" hidden><span>Ungespeicherte Änderungen</span><button class="btn pri" type="submit">${submit}</button></div></form></div>`}
+let dirty=false;function markDirty(){dirty=true;const b=$('#f .savebar');if(b)b.hidden=false}
+function wireForm(keys,onSubmit){const f=$('#f');for(const k of keys)if(f.elements[k])f.elements[k].value=draft[k]||'';
+ f.addEventListener('input',e=>{markDirty();draft[e.target.name]=e.target.value;
+  if(e.target.name==='plz')draft.plzManual=!!e.target.value;
+  if(e.target.name==='ort'&&f.elements.plz&&!draft.plzManual){const z=plzFor(e.target.value);if(z||!f.elements.plz.value){f.elements.plz.value=z;draft.plz=z}}if(e.target.name==='typ'&&draftMk)draftMk.setIcon(pinIcon(draft.typ||'sonst',true));
+  if(e.target.name==='ort'&&typeof draft.lat!=='number'){const v=e.target.value.trim().toLowerCase(),o=PLACES.find(x=>x[4]&&x[0].toLowerCase()===v)||PLACES.find(x=>x[0].toLowerCase()===v);if(o)map.setView([o[2],o[3]],15)}});
+ f.addEventListener('submit',e=>{e.preventDefault();onSubmit()});posInfo();openSide(true);side.scrollTop=0}
+const OKEYS=['name','typ','ort','plz','adresse','angebot','hinweis'];
+/* Postleitzahlen der Orte und Ortsteile im Landkreis (Vorschlag, im Formular änderbar) */
+const PLZMAP={"Hundeschwaige":"86660","Rettingen":"86660","Hubelschwaige":"86660","Rothahnenschwaige":"86660","Gut Hemerten":"86692","Brunnenmahdsiedlung":"86690","Druisheim":"86690","Mertingen":"86690","Burghöfe":"86690","Überfeldsiedlung":"86690","Münster":"86692","Moorsiedlung":"86698","Sägmühle":"86698","Oberpeiching":"86698","Aufhausen":"86735","Forheim":"86735","Christgarten":"86739","Hoppelmühle":"86739","Anhausen":"86739","Ederheim":"86739","Nähermemmingen":"86720","Kleinerdlingen":"86720","Baldingen":"86720","Ehringen":"86757","Wallerstein":"86757","Wengenhausen":"86748","Marktoffingen":"86748","Grünhof":"86742","Minderoffingen":"86748","Schnabelhöfe":"86748","Langenmühle":"86748","Bühlingen":"86742","Fremdingen":"86742","Schopflohe":"86742","Uttenstetten":"86742","Amerdingen":"86735","Sternbach":"86735","Bollstadt":"86735","Untermagerbein":"86751","Tapfheim":"86660","Brachstadt":"86660","Oppertshofen":"86660","Reichertsweiler":"86660","Leitenhof":"86751","Rohrbach":"86751","Thurneck":"86751","Reimertshof":"86751","Schaffhausen":"86741","Schwarzenberg":"86660","Spielberg":"86655","Eisbrunn":"86655","Mauren":"86655","Obere Reismühle":"86655","Karlshof":"86739","Pulvermühle":"86739","Niederhaus":"86739","Hürnheim":"86739","Niederaltheim":"86745","Hohenaltheim":"86745","Ganzenmühle":"86745","Weiherhof":"86745","Frohnmühle":"86745","Schellenhof":"86745","Mühlauhof":"86745","Betzenmühle":"86745","Herkheim":"86756","Schmähingen":"86756","Grünenbaind":"86756","Reimlingen":"86756","Merzingen":"86751","Mönchsdeggingen":"86751","Ziswingen":"86751","Balgheim":"86745","Donismühle":"86753","Möttingen":"86753","Nördlingen":"86720","Heutal":"86720","Schwallmühle":"86720","Löpsingen":"86738","Grosselfingen":"86738","Hobelmühle":"86753","Enkingen":"86753","Wiesmühle":"86738","Hohhof":"86738","Helgenbach":"86738","Klosterzimmern":"86738","Deiningen":"86738","Kleinsorheim":"86751","Möggingen":"86655","Großsorheim":"86655","Lierheim":"86753","Appetshofen":"86753","Egermühle":"86753","Hoppingen":"86655","Kreishof":"86655","Katzenstein":"86655","Harburg (Schwaben)":"86655","Ronheim":"86655","Heroldingen":"86655","Schrattenhofen":"86733","Brennhof":"86685","Ziegelhof":"86685","Markhof":"86685","Schloss":"86733","Wörnitzostheim":"86733","Alerheim":"86733","Wennenmühle":"86733","Möderhof":"86738","Fessenheim":"86759","Holzkirchen":"86759","Speckbrodi":"86759","Muttenauhof":"86759","Bühl im Ries":"86733","Anhauser Höfe":"86733","Neumühle":"86685","Kriegsstatthof":"86685","Haunzenmühle":"86685","Herbermühle":"86685","Rudelstetten":"86733","Donaumünster":"86660","Birkschwaige":"86660","Erlingshofen":"86660","Obere Hoserschwaige":"86660","Dreiwinkelschwaige":"86660","Untere Hoserschwaige":"86660","Bauerhansenschwaige":"86660","Killischwaige":"86660","Dittelspoint":"86609","Riedlingen":"86609","Heißesheim":"86663","Neubauerschwaige":"86609","Quellhaus":"86609","Zusum":"86609","Gerenbauerschwaige":"86663","Auchsesheim":"86663","Posthof":"86609","Nordheim":"86609","Schnellermühle":"86609","Donauwörth":"86609","Wörnitzstein":"86609","Felsheim":"86609","Osterweiler":"86609","Binsberg":"86609","Untere Reismühle":"86655","Ebermergen":"86655","Brünsee":"86655","Marbach":"86655","Walbach":"86609","Berg":"86609","Parkstadt":"86609","Schöttle":"86609","Ramhof":"86687","Bertenbreit":"86687","Kaisheim":"86687","Königsmühle":"86663","Bäumenheim":"86663","Asbach":"86663","Eggelstetten":"86698","Hamlar":"86663","Zirgesheim":"86609","Stillberghof":"86609","Karweiserhof":"86682","Gumpp":"86682","Neffsend":"86682","Flein":"86698","Oberndorf am Lech":"86698","Unterpeiching":"86698","Genderkingen":"86682","Lechbrücke":"86682","Schiesserhof":"86609","Schäfstall":"86682","Hafenreut":"86675","Altisheim":"86682","Leitheim":"86682","Graisbach":"86688","Erlhöfe":"86653","Kratzhof":"86655","Bühlhof":"86655","Listhof":"86655","Harthof":"86655","Mündling":"86681","Wirtshof":"86685","Huisheim":"86685","Olachmühle":"86685","Gunzenheim":"86687","Sulzdorf":"86687","Biberhof":"86681","Gosheim":"86685","Pflegermühle":"86685","Stoffelmühle":"86685","Mathesmühle":"86685","Stadelmühle":"86685","Mittelmühle":"86685","Untere Beutmühle":"86681","Zum Wildbad":"86650","Lommersheim":"86650","Wemding":"86650","Obere Beutmühle":"86681","Fünfstetten":"86681","Mittelwegerhof":"86681","Nußbühl":"86700","Rothenbergerhof":"86650","Heidmersbrunn":"86700","Asbacherhof":"86700","Bergstetten":"86675","Buchdorf":"86675","Baierfeld":"86675","Unterbuch":"86675","Itzing":"86653","Daiting":"86653","Hochfeld":"86653","Kölburg":"86653","Reichertswies":"86653","Flotzheim":"86653","Hagenbuch":"86653","Kreut":"86653","Otting":"86700","Rothenberg":"86653","Ried":"86653","Monheim":"86653","Wittesheim":"86703","Birkhausen":"86757","Fasanerie":"86757","Sulzhof":"86757","Klostermühle":"86747","Maihingen":"86747","Pfäfflingen":"86738","Dürrenzimmern":"86754","Mörsbrunn":"86754","Heuberg":"86747","Bettendorf":"86754","Lochmühle":"86747","Utzwingen":"86747","Herblingen":"86747","Nonnenbergmühle":"86747","Hochaltingen":"86742","Belzheim":"86741","Riedmühle":"86741","Beutenmühle":"86741","Nittingen":"86732","Seehof":"86732","Ehingen am Ries":"86741","Breitenlohe":"86741","Jägerhaus":"86741","Niederhofen":"86741","Erlbach":"86741","Wechingen":"86759","Pfladermühle":"86759","Wolfsmühle":"86759","Faulenmühle":"86754","Munningen":"86754","Ziegelmühle":"86754","Schwörsheim":"86754","Haid":"86754","Eulenhof":"86759","Laub":"86754","Amerbacherkreut":"86650","Kronhof":"86750","Mäuskreut":"86750","Lerchenbühl":"86750","Fürfällmühle":"86732","Oettingen in Bayern":"86732","Hefehof":"86750","Siegenhofen":"86732","Lohe":"86732","Lehmingen":"86744","Hainsfarth":"86744","Kreuzhof":"86744","Aumühle":"86744","Wachfeld":"86736","Megesheim":"86750","Wornfeld":"86750","Hasenmühle":"86750","Unterappenberg":"86750","Ziegelhütte":"86744","Heuhof":"86744","Steinhart":"86750","Zirndorf":"86744","Hüssingen":"86750","Seglohe":"86742","Erlhof":"86742","Hochstadt":"86742","Eitersberg":"86742","Hausen":"86684","Dornstadt":"86736","Lochenbach":"86736","Auhausen":"86736","Linkersbaindt":"86736","Amerbach":"86650","Hagau":"86709","Waldstetten":"86700","Steinbühl":"86709","Henthalhof":"86700","Dattenbrunn":"86709","Wolferstadt":"86709","Jackermühle":"86709","Spitzmühle":"86709","Oberappenberg":"86750","Weilheimerbach":"86709","Weilheim":"86700","Rehau":"86700","Zwerchstraß":"86709","Brenneisenmühle":"86709","Siebeneichhöfe":"86709","Königsbrunn":"86692","Dürnberg":"86684","Holzheim":"86684","Stadel":"86684","Riedheim":"86684","Bergendorf":"86684","Todtenheim":"86684","Hagenheim":"86684","Pessenburgheim":"86684","Strauppen":"86684","Holzmühle":"86684","Wallerdorf":"86684","Wächtering":"86684","Bayerdilling":"86684","Nördling":"86684","Sallach":"86641","Brunnen":"86684","Etting":"86684","Tödting":"86684","Agathenzell":"86684","Haselbach":"86684","Mochenbach":"86684","Kopfmühle":"86684","Rain":"86641","Feldheim":"86694","Mittelstetten":"86641","Neuhof":"86694","Niederschönenfeld":"86694","Überacker":"86641","Gempfing":"86641","Schlagmühle":"86641","Staudheim":"86694","Lechsend":"86688","Marxheim":"86688","Bruck":"86688","Schweinspoint":"86688","Neuhausen":"86688","Nachermühle":"86653","Gansheim":"86653","Übersfeld":"86704","Natterholz":"86653","Blossenau":"86704","Boschenmühle":"86688","Störzelmühle":"86688","Burgmannshofen":"86704","Kienberg":"86704","Tagmersheim":"86704","Asbrunn":"86704","Warching":"86703","Liederberg":"86703","Rögling":"86703","Harburg":"86655","Oettingen":"86732","Oberndorf":"86698","Asbach-Bäumenheim":"86663","Ehingen":"86741"};
+const plzFor=o=>{o=(o||'').trim().toLowerCase();for(const k in PLZMAP)if(k.toLowerCase()===o)return PLZMAP[k];return ''};
+function startForm(p,pre){stopPick();dirty=false;view={m:'form'};draft=p?{...p}:{id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),typ:'hofladen',name:'',ort:'',adresse:'',angebot:'',zeiten:'',bezahlung:'',hinweis:'',...(pre||{})};
+ draft.produkte=[...arr(draft.produkte)];draft.plz=draft.plz||'';draft.plzManual=!!draft.plz;draft.bezahlarten=[...arr(draft.bezahlarten)];
+ draft.plan=draft.zeiten_plan?JSON.parse(JSON.stringify(draft.zeiten_plan)):{};draft.rund=!ALWAYS.includes(draft.typ)&&draft.zeiten==='Rund um die Uhr';draft.altZeiten=(!draft.zeiten_plan&&!draft.rund&&draft.zeiten!=='Rund um die Uhr')?draft.zeiten||'':'';
+ if(!p&&!draft.bezahlarten.length&&!pre?.bezahlarten)draft.bezahlarten=[];
+ removeDraftMk();if(typeof draft.lat==='number')setDraftPos(draft.lat,draft.lng,true);
+ const opts=CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+ const grp=g=>PROD.filter(x=>x.g===g).map(x=>chip(x,draft.produkte.includes(x.id),'prod')).join('');
+ const cnt=g=>PROD.filter(x=>x.g===g&&draft.produkte.includes(x.id)).length;
+ const groups=PGROUPS.map((g,i)=>`<details class="pg" ${cnt(g)||(!p&&i<2)?'open':''}><summary>${esc(g)} <span class="pc" data-g="${esc(g)}">${cnt(g)?cnt(g)+' gewählt':''}</span></summary><div class="pchips">${grp(g)}</div></details>`).join('');
+ sc.innerHTML=formShell(p?'Ort bearbeiten':(tipFrom?'Tipp als Ort anlegen':'Neuen Ort eintragen'),'Felder mit * sind nötig.',`
+ <label>Name *<input name="name" required maxlength="80" placeholder="z. B. Eierhäusle Familie Huber"></label>
+ <label>Art *<select name="typ">${opts}</select></label>
+ <div class="two"><label>Ort / Ortsteil *<input name="ort" list="orte" required maxlength="60" placeholder="z. B. Fessenheim" autocomplete="off"><datalist id="orte">${orteOpts()}</datalist></label><label>PLZ<input name="plz" inputmode="numeric" maxlength="5" placeholder="86…"></label></div>
+ <label>Straße und Hausnummer oder Wegbeschreibung<input name="adresse" maxlength="120" placeholder="z. B. Hauptstraße 12, im Hof"></label>
+ <fieldset><legend>Was gibt es?</legend><p class="muted" style="margin:0 0 6px;font-size:14px">Antippen, was es dort gibt. Gruppen lassen sich auf- und zuklappen.</p>${groups}
+ <label style="margin-top:10px">Ergänzung (freiwillig)<textarea name="angebot" maxlength="800" placeholder="Nur was die Symbole nicht abdecken, z. B. Spezialitäten oder Saison"></textarea></label></fieldset>
+ <fieldset><legend>Wann geöffnet?</legend><div id="zeiten"></div></fieldset>
+ <fieldset><legend>Bezahlung</legend><div class="pchips">${PAY.map(x=>chip(x,draft.bezahlarten.includes(x.id),'pay')).join('')}</div>${draft.bezahlung&&!draft.bezahlarten.length?`<p class="muted" style="margin:8px 0 0">Bisher eingetragen: ${esc(draft.bezahlung)}</p>`:''}</fieldset>
+ <label>Hinweis<input name="hinweis" maxlength="300" placeholder="z. B. Telefon, Webseite, eigene Behälter mitbringen"></label>`,'Speichern');
+ wireForm(OKEYS,save);renderZeiten();
+ const f=$('#f');
+ f.addEventListener('click',e=>{const b=e.target.closest('.pchip');if(!b)return;markDirty();const k=b.dataset.a==='prod'?'produkte':'bezahlarten',v=b.dataset.v,l=draft[k],i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);b.setAttribute('aria-pressed',i<0);if(k==='produkte'){const g=PRODM[v].g,n=PROD.filter(x=>x.g===g&&l.includes(x.id)).length,el=b.closest('details')?.querySelector('.pc');if(el)el.textContent=n?n+' gewählt':''}});
+ f.addEventListener('change',e=>{markDirty();if(e.target.name==='typ')renderZeiten()});
+ if(typeof draft.lat!=='number')startPick();
+ if(p&&markers[p.id]){markers[p.id].remove();delete markers[p.id]}}
+function renderZeiten(){const el=$('#zeiten');if(!el)return;
+ if(ALWAYS.includes(draft.typ)){el.innerHTML=`<p class="pos">Rund um die Uhr geöffnet. Bei ${esc(CAT[draft.typ].n)}en wird das automatisch eingetragen.</p>`;return}
+ const rows=DAYS.map(([d,l])=>{const r=draft.plan[d]||[];const t=(i,j)=>`<input type="time" data-d="${d}" data-i="${i}" data-j="${j}" value="${esc(r[i]?.[j]||'')}" aria-label="${l} ${j?'bis':'von'}">`;
+  return `<div class="day"><b>${l}</b><div class="rng">${t(0,0)}<span>–</span>${t(0,1)}</div>${r.length>1||(r[1]&&(r[1][0]||r[1][1]))?`<div class="rng">${t(1,0)}<span>–</span>${t(1,1)}</div>`:`<button type="button" class="btn ghost mini" data-z="add" data-d="${d}">+ 2. Zeit</button>`}</div>`}).join('');
+ el.innerHTML=`<label class="check"><input type="checkbox" id="rund" ${draft.rund?'checked':''}> Rund um die Uhr geöffnet</label>
+ ${draft.rund?'':`<p class="flab">Wochenplan (leere Tage gelten als geschlossen)</p><div class="plan">${rows}</div>
+ <div class="row" style="margin-top:8px"><button type="button" class="btn mini" data-z="copy">Montag auf Di–Fr übertragen</button><button type="button" class="btn ghost mini" data-z="clear">Leeren</button></div>
+ <p class="muted" id="zprev" style="margin:8px 0 0;white-space:pre-line"></p>${draft.altZeiten?`<p class="muted" style="margin:6px 0 0">Bisher eingetragen: ${esc(draft.altZeiten)}<br>Bleibt so, solange der Wochenplan leer ist.</p>`:''}`}`;
+ const prev=()=>{const z=$('#zprev');if(z){const t=planText(draft.plan);z.textContent=t?'So erscheint es:\n'+t:''}};prev();
+ $('#rund').onchange=e=>{markDirty();draft.rund=e.target.checked;renderZeiten()};
+ el.oninput=e=>{const t=e.target;if(!t.dataset.d)return;markDirty();const d=t.dataset.d,i=+t.dataset.i,j=+t.dataset.j;const r=draft.plan[d]=draft.plan[d]||[];r[i]=r[i]||['',''];r[i][j]=t.value;prev()};
+ el.onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;
+  if(z==='add'){const r=draft.plan[b.dataset.d]=draft.plan[b.dataset.d]||[];r[0]=r[0]||['',''];r[1]=['',''];renderZeiten()}
+  if(z==='copy'){const m=draft.plan.mo;if(!m||!m.some(r=>r[0]&&r[1]))return toast('Bitte zuerst Montag ausfüllen.');for(const d of ['di','mi','do','fr'])draft.plan[d]=JSON.parse(JSON.stringify(m));renderZeiten()}
+  if(z==='clear'){draft.plan={};renderZeiten()}}}
+function startTip(about){stopPick();dirty=false;view={m:'tip'};removeDraftMk();
+ draft={typ:about?.typ||'',name:about?.name||'',ort:about?.ort||'',beschreibung:about?`Korrektur zu „${about.name}“: `:'',von:'',kontakt:'',website:''};
+ const opts=`<option value="">Weiß nicht</option>`+CATS.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('');
+ sc.innerHTML=formShell(about?'Fehler melden':'Tipp geben',about?'Was stimmt nicht? Wir prüfen es und korrigieren den Eintrag.':'Du kennst einen Hofladen, Automaten oder Dorfladen, der fehlt? Erzähl uns davon. Wir prüfen den Tipp und tragen ihn ein.',`
+ <label>Was ist es?<select name="typ">${opts}</select></label>
+ <label>Name (falls bekannt)<input name="name" maxlength="80" placeholder="z. B. Eierautomat Familie Huber"></label>
+ <label>Ort / Ortsteil *<input name="ort" list="orte" required maxlength="60" placeholder="z. B. Fessenheim"><datalist id="orte">${orteOpts()}</datalist></label>
+ <label>Was gibt es dort, wo genau? *<textarea name="beschreibung" required maxlength="1500" placeholder="z. B. Am Ortsausgang Richtung Wemding, Eier und Nudeln, rund um die Uhr"></textarea></label>
+ <label>Dein Name (freiwillig)<input name="von" maxlength="80"></label>
+ <label>E-Mail oder Telefon für Rückfragen (freiwillig)<input name="kontakt" maxlength="120"></label>
+ <label class="hp" aria-hidden="true">Webseite<input name="website" tabindex="-1" autocomplete="off"></label>`,'Tipp senden');
+ wireForm(['typ','name','ort','beschreibung','von','kontakt'],sendTip)}
+function posInfo(){const el=$('#pos');if(!el)return;const has=typeof draft.lat==='number',tip=view.m==='tip';
+ const b=t=>`<button type="button" class="btn" style="min-height:38px;padding:4px 12px" data-a="repick">${t}</button>`;
+ el.innerHTML=has?`<div class="pos">📍 Position ist gesetzt. ${b('Auf der Karte ändern')}</div>`:tip?`<div class="pos">Wenn du magst, zeig uns die Stelle auf der Karte. ${b('Auf Karte zeigen')}</div>`:`<div class="pos miss">Position fehlt. ${b('Auf Karte setzen')}</div>`}
+function setDraftPos(la,lo,init){draft.lat=+la.toFixed(6);draft.lng=+lo.toFixed(6);if(!init)markDirty();
+ if(!draftMk){draftMk=L.marker([la,lo],{icon:pinIcon(draft.typ||'sonst',true),draggable:true,zIndexOffset:2000}).addTo(map);draftMk.on('dragend',()=>{const q=draftMk.getLatLng();draft.lat=+q.lat.toFixed(6);draft.lng=+q.lng.toFixed(6);markDirty();posBar()})}
+ else draftMk.setLatLng([la,lo]);posInfo();if(picking)posBar()}
+function removeDraftMk(){if(draftMk){draftMk.remove();draftMk=null}}
+/* Aktionsleiste über der Karte (Position wählen, Pin verschieben) */
+function actbar(msg,ok,no,onOk,onNo){const b=$('#actbar');$('#actmsg').textContent=msg;$('#actOk').textContent=ok;$('#actNo').textContent=no;$('#actOk').onclick=onOk;$('#actNo').onclick=onNo;b.hidden=false}
+function hideAct(){$('#actbar').hidden=true}
+function posBar(){const has=typeof draft?.lat==='number';actbar((has?'Pin an die richtige Stelle ziehen oder auf die Karte tippen.':'Tippe auf die Karte, wo der Ort ist.')+(mapMode==='luft'?'':' Tipp: Oben rechts auf „Luftbild“ wechseln.'),'Fertig','Zurück zum Formular',()=>{if(typeof draft.lat!=='number'&&view.m==='form')return toast('Bitte zuerst auf die Karte tippen.');stopPick();openSide(true)},()=>{stopPick();openSide(true)});$('#actOk').disabled=!has&&view.m==='form'}
+function startPick(){picking=true;$('#map').style.cursor='crosshair';openSide(false);if(typeof draft?.lat==='number')map.setView([draft.lat,draft.lng],Math.max(map.getZoom(),17));posBar()}
+function stopPick(){picking=false;$('#map').style.cursor='';hideAct()}
+map.on('click',e=>{if(pendingMove)return;if(!picking){if(!['form','tip'].includes(view.m))openSide(false);return}setDraftPos(e.latlng.lat,e.latlng.lng)});
+/* Im Bearbeitungsmodus Pins direkt auf der Karte verschieben */
+let pendingMove=null;
+function onPinDrag(p,mk){const q=mk.getLatLng();pendingMove={id:p.id,lat:+q.lat.toFixed(6),lng:+q.lng.toFixed(6),old:[p.lat,p.lng]};
+ actbar(`Neuer Standort für „${p.name}“`,'Speichern','Verwerfen',async()=>{if(!sb||!admin)return;const m=pendingMove;$('#actOk').disabled=true;
+  const {error}=await sb.from('orte').update({lat:m.lat,lng:m.lng,geaendert:new Date().toISOString()}).eq('id',m.id);$('#actOk').disabled=false;
+  if(error){toast('Speichern fehlgeschlagen: '+error.message);return}const x=places.find(y=>y.id===m.id);if(x){x.lat=m.lat;x.lng=m.lng}cachePlaces();pendingMove=null;hideAct();toast('Standort gespeichert.');syncMarkers()},
+  ()=>{const m=pendingMove;pendingMove=null;hideAct();if(markers[m.id])markers[m.id].setLatLng(m.old)})}
+const busy=(on,t)=>{const btn=$('#f [type=submit]');if(btn){btn.disabled=on;if(t)btn.textContent=t}};
+
+async function save(){const f=$('#f');
+ if(typeof draft.lat!=='number'){toast('Bitte zuerst die Position auf der Karte antippen.');startPick();return}
+ for(const k of ['name','ort'])if(!draft[k]?.trim()){toast('Bitte Name und Ort ausfüllen.');f.elements[k].focus();return}
+ if(!sb||!admin){toast('Nur angemeldete Ersteller können speichern.');return}
+ const rec={id:draft.id};for(const k of OKEYS)rec[k]=String(draft[k]||'').trim();rec.plz=(rec.plz||'').replace(/\D/g,'').slice(0,5);rec.lat=draft.lat;rec.lng=draft.lng;rec.geaendert=new Date().toISOString();
+ rec.produkte=PROD.map(x=>x.id).filter(id=>draft.produkte.includes(id));rec.bezahlarten=PAY.map(x=>x.id).filter(id=>draft.bezahlarten.includes(id));
+ const plan={};for(const [d] of DAYS){const r=(draft.plan[d]||[]).filter(x=>x&&x[0]&&x[1]);if(r.length)plan[d]=r}
+ const always=ALWAYS.includes(rec.typ)||draft.rund,pt=planText(plan);
+ rec.zeiten_plan=always||!pt?null:plan;rec.zeiten=always?'Rund um die Uhr':(pt||draft.altZeiten||'');
+ rec.bezahlung=rec.bezahlarten.length?rec.bezahlarten.map(x=>PAYM[x].n).join(', '):(draft.bezahlung||'');
+ busy(true,'Speichert …');
+ const {error}=await sb.from('orte').upsert(rec);
+ if(error){busy(false,'Speichern');toast('Speichern fehlgeschlagen: '+error.message);return}
+ const i=places.findIndex(p=>p.id===rec.id);if(i<0)places.push(rec);else places[i]={...places[i],...rec};cachePlaces();
+ if(tipFrom){await sb.from('tipps').delete().eq('id',tipFrom);tips=tips.filter(t=>t.id!==tipFrom);tipFrom=null}
+ removeDraftMk();toast('Gespeichert.');show(rec.id)}
+
+async function sendTip(){const f=$('#f');
+ if(draft.website){toast('Danke für deinen Tipp!');view={m:'list'};render();return}
+ if(!draft.ort?.trim()){toast('Bitte den Ort angeben.');f.elements.ort.focus();return}
+ if((draft.beschreibung||'').trim().length<5){toast('Bitte beschreib kurz, was es dort gibt.');f.elements.beschreibung.focus();return}
+ let last=0;try{last=+localStorage.getItem('rdr-tip')||0}catch(e){}
+ if(Date.now()-last<60000){toast('Bitte warte eine Minute bis zum nächsten Tipp.');return}
+ if(!sb){toast('Tipps können erst gesendet werden, wenn die Datenbank eingerichtet ist.');return}
+ const rec={typ:draft.typ||null,name:(draft.name||'').trim()||null,ort:draft.ort.trim(),beschreibung:draft.beschreibung.trim(),von:(draft.von||'').trim()||null,kontakt:(draft.kontakt||'').trim()||null,lat:typeof draft.lat==='number'?draft.lat:null,lng:typeof draft.lng==='number'?draft.lng:null};
+ busy(true,'Sendet …');
+ const {error}=await sb.from('tipps').insert(rec);
+ if(error){busy(false,'Tipp senden');toast('Senden fehlgeschlagen. Bitte später nochmal versuchen.');return}
+ try{localStorage.setItem('rdr-tip',String(Date.now()))}catch(e){}
+ removeDraftMk();view={m:'list'};render();toast('Danke für deinen Tipp! Wir schauen ihn uns an.')}
+
+function cancelForm(){stopPick();removeDraftMk();const back=draft&&places.find(p=>p.id===draft.id)?draft.id:null;const wasTip=tipFrom;draft=null;tipFrom=null;
+ if(back){syncMarkers();show(back)}else{view={m:wasTip?'tips':'list'};render()}}
+function askDelete(){const p=places.find(x=>x.id===view.id);if(!p)return;$('#dlgT').textContent=`„${p.name}“ löschen?`;$('#dlgP').textContent='Der Ort verschwindet für alle von der Karte.';$('#dlg').style.display='grid';$('#dlgYes').focus();
+ $('#dlgYes').onclick=async()=>{$('#dlg').style.display='none';const {error}=await sb.from('orte').delete().eq('id',p.id);if(error){toast('Löschen fehlgeschlagen: '+error.message);return}places=places.filter(x=>x.id!==p.id);cachePlaces();view={m:'list'};render();toast('Gelöscht.')}}
+$('#dlgNo').onclick=()=>$('#dlg').style.display='none';
+$('#dlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').style.display='none'});
+
+/* ---- Tipps (nur Ersteller) ---- */
+async function loadTips(){if(!sb||!admin){tips=[];return}const {data,error}=await sb.from('tipps').select('*').order('erstellt',{ascending:false});if(!error)tips=data||[]}
+function renderTips(){sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><h2>Tipps</h2><p class="muted" style="margin:4px 0 0">${tips.length?'Von Besuchern gemeldet. Übernimm sie als Ort oder lösche sie.':'Gerade keine neuen Tipps.'}</p></div>`+
+ tips.map(t=>{const c=CAT[t.typ];return `<div class="tip"><p class="muted">${esc(fmtDate(t.erstellt))}${c?' · '+esc(c.n):''}</p><h3>${esc(t.name||'Ohne Namen')} <span class="muted">in ${esc(t.ort||'?')}</span></h3><p class="pre">${esc(t.beschreibung)}</p>${t.von||t.kontakt?`<p class="muted">Von ${esc([t.von,t.kontakt].filter(Boolean).join(' · '))}</p>`:''}<div class="row"><button class="btn pri" data-a="tipuse" data-t="${esc(t.id)}">Als Ort anlegen</button>${t.lat!=null?`<button class="btn" data-a="tipmap" data-t="${esc(t.id)}">Auf Karte</button>`:''}<button class="btn ghost danger" data-a="tipdel" data-t="${esc(t.id)}">Löschen</button></div></div>`}).join('')}
+async function tipAction(a,id){const t=tips.find(x=>String(x.id)===id);if(!t)return;
+ if(a==='tipmap'){map.setView([t.lat,t.lng],16);if(mob())openSide(false);return}
+ if(a==='tipdel'){const {error}=await sb.from('tipps').delete().eq('id',t.id);if(error)return toast('Löschen fehlgeschlagen.');tips=tips.filter(x=>x!==t);render();return}
+ if(a==='tipuse'){if(!editing){editing=true;try{localStorage.setItem('rdr-edit','1')}catch(e){}}tipFrom=t.id;
+  startForm(null,{typ:t.typ||'hofladen',name:t.name||'',ort:t.ort||'',angebot:t.beschreibung||'',lat:t.lat??undefined,lng:t.lng??undefined,hinweis:''})}}
+
+/* ---- Login ---- */
+function renderLogin(){sc.innerHTML=`<button class="back" data-a="list">‹ Zurück</button><div class="sec" style="padding-top:6px"><h2>Ersteller-Login</h2><p class="muted" style="margin:4px 0 14px">Nur für die Betreiberin der Karte. Alle anderen brauchen keine Anmeldung.</p>
+ <form id="lf" novalidate><label>E-Mail<input name="email" type="email" autocomplete="username" required></label><label>Passwort<input name="pw" type="password" autocomplete="current-password" required></label><div class="row"><button class="btn pri" type="submit">Anmelden</button></div></form></div>`;
+ $('#lf').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,btn=fm.querySelector('button');btn.disabled=true;btn.textContent='Prüft …';
+  const {error}=await sb.auth.signInWithPassword({email:fm.email.value.trim(),password:fm.pw.value});
+  btn.disabled=false;btn.textContent='Anmelden';if(error){toast('E-Mail oder Passwort stimmt nicht.');return}
+  await refreshAuth();if(!admin){toast('Dieses Konto hat keine Bearbeitungsrechte.');return}
+  editing=true;try{localStorage.setItem('rdr-edit','1')}catch(e){}view={m:'list'};render();toast('Angemeldet. Der Bearbeitungsmodus ist an.')})}
+async function refreshAuth(){if(!sb)return;const {data}=await sb.auth.getSession();user=data.session?.user||null;admin=false;
+ if(user){const r=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!r.data}
+ await loadTips();render()}
+
+/* ---- Teilen & Installieren ---- */
+let installEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(view.m==='share')render()});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const UA=navigator.userAgent;
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|Telegram|TikTok|GSA\/|; wv\)/i.test(UA);
+const iosSafari=isIOS&&/Safari/i.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA)&&!inApp;
+/* Installations-Hinweis für alle, die die App noch nicht installiert haben */
+function installHint(){if(standalone)return;let later=0;try{later=+localStorage.getItem('rdr-inst-later')||0}catch(e){}if(Date.now()-later<3*864e5)return;
+ const url=appUrl();let msg,btn='';
+ if(installEv){msg='Hol dir „Wo gibt’s?“ als App auf deinen Startbildschirm. Dann ist die Karte immer mit einem Tipp da, auch ohne Netz.';btn='<button class="btn pri" data-i="install">App installieren</button>'}
+ else if(inApp){msg='Du hast den Link in einer anderen App geöffnet (z. B. WhatsApp). Zum Installieren bitte im richtigen Browser öffnen: oben rechts auf ⋯ bzw. „Im Browser öffnen“ tippen, oder den Link kopieren und in '+(isIOS?'Safari':'Chrome')+' einfügen.';btn='<button class="btn pri" data-i="copy">Link kopieren</button>'}
+ else if(iosSafari){msg='So wird „Wo gibt’s?“ zur App: Unten auf das Teilen-Symbol (Quadrat mit Pfeil nach oben) tippen, dann „Zum Home-Bildschirm“ und „Hinzufügen“.'}
+ else if(isIOS){msg='Zum Installieren unten bzw. oben auf das Teilen-Symbol tippen und „Zum Home-Bildschirm“ wählen. Klappt das nicht, öffne den Link in Safari.';btn='<button class="btn pri" data-i="copy">Link kopieren</button>'}
+ else{msg='So wird „Wo gibt’s?“ zur App: Oben rechts das Browser-Menü (⋮) öffnen und „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. Am besten klappt es in Chrome.'}
+ const b=$('#install');b.innerHTML=`<button class="ix" data-i="later" aria-label="Später">✕</button><b>Als App installieren</b><p>${esc(msg)}</p><div class="row" style="margin:0">${btn}<button class="btn" data-i="later">Später</button></div>`;b.hidden=false;
+ b.onclick=async e=>{const t=e.target.closest('[data-i]');if(!t)return;const a=t.dataset.i;
+  if(a==='install'&&installEv){installEv.prompt();const r=await installEv.userChoice.catch(()=>null);installEv=null;b.hidden=true}
+  if(a==='copy'){try{await navigator.clipboard.writeText(url);toast('Link kopiert. Jetzt im Browser einfügen.')}catch(x){toast(url)}}
+  if(a==='later'){try{localStorage.setItem('rdr-inst-later',String(Date.now()))}catch(x){}b.hidden=true}}}
+window.addEventListener('beforeinstallprompt',()=>setTimeout(installHint,300));
+setTimeout(()=>{if($('#install').hidden)installHint()},2500);
+window.addEventListener('appinstalled',()=>{$('#install').hidden=true;toast('Installiert! Du findest „Wo gibt’s?“ jetzt auf deinem Startbildschirm.')});
+function appUrl(){return location.href.split('#')[0].split('?')[0]}
+function renderAbout(){sc.innerHTML=`<button class="back" data-a="list">‹ Zurück</button><div class="sec about" style="padding-top:6px"><h2>Hinweise &amp; Haftungsausschluss</h2>
+ <p><b>Wo gibt’s?</b> ist ein privates, ehrenamtliches Projekt. Hinter der App steht eine Privatperson aus dem Landkreis Donau-Ries, kein Unternehmen, kein Verein und keine Behörde.</p>
+ <h3>Kein Geld, keine Werbung</h3><p>Für die App wurde und wird kein Geld angenommen. Die aufgeführten Hofläden, Automaten und Dorfläden haben nichts bezahlt, um hier zu erscheinen, und werden auch nicht bevorzugt. Es gibt keine Werbung und keine bezahlten Einträge.</p>
+ <h3>Keine Gewähr</h3><p>Alle Angaben werden mit Sorgfalt gesammelt, zum Teil aus öffentlich zugänglichen Quellen und aus Tipps von Nutzerinnen und Nutzern. Für Richtigkeit, Vollständigkeit und Aktualität, etwa von Öffnungszeiten, Angebot, Preisen oder Standorten, wird keine Gewähr übernommen. Im Zweifel bitte direkt beim Anbieter nachfragen.</p>
+ <h3>Keine Verbindung zu den Anbietern</h3><p>Die App steht in keiner geschäftlichen Verbindung zu den eingetragenen Betrieben. Fragen zu Produkten, Bezahlung oder Reklamationen richten sich direkt an den jeweiligen Anbieter.</p>
+ <h3>Fehler gefunden?</h3><p>Wenn etwas nicht stimmt oder ein Ort fehlt, freue ich mich über eine Nachricht über „Tipp geben“ oder „Fehler melden“. Betreiber, die nicht in der App erscheinen möchten, können sich ebenfalls so melden. Der Eintrag wird dann entfernt.</p>
+ <h3>Externe Links</h3><p>Die App verlinkt auf fremde Seiten, zum Beispiel Google Maps oder Webseiten der Anbieter. Für deren Inhalte sind ausschließlich deren Betreiber verantwortlich.</p>
+ <h3>Daten</h3><p>Die App setzt keine Werbe- oder Analyse-Cookies. Gespeichert werden nur die eingetragenen Orte und die Tipps, die über das Formular geschickt werden, inklusive freiwilliger Angaben wie Name oder Kontakt. Dein Standort für „In meiner Nähe“ wird nur auf deinem Gerät verwendet und nicht gespeichert oder übertragen.</p>
+ <h3>Kartendaten</h3><p class="muted">Übersichtskarte: © OpenStreetMap-Mitwirkende. Detailkarte: © Datenquellen: Bayerische Vermessungsverwaltung, GeoBasis-DE / BKG 2023 – Daten verändert. Luftbild: © Datenquellen: Bayerische Vermessungsverwaltung, Europäische Union, enthält Copernicus Sentinel-2 Daten 2018, verarbeitet durch das Bundesamt für Kartographie und Geodäsie (BKG).</p>
+ </div>`}
+function renderShare(){const url=appUrl();let qr='';try{const q=qrcode(0,'M');q.addData(url);q.make();qr=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
+ sc.innerHTML=`<button class="back" data-a="list">‹ Alle Orte</button><div class="sec" style="padding-top:6px"><h2>Teilen &amp; installieren</h2>
+ <h3 class="sub">Mit anderen teilen</h3><p class="muted">Schick den Link weiter oder lass den QR-Code scannen, zum Beispiel auf einem Aushang im Dorfladen.</p>
+ <div class="qr">${qr}</div><p class="url">${esc(url)}</p>
+ <div class="row">${navigator.share?`<button class="btn pri" data-a="nshare">Teilen …</button>`:''}<button class="btn" data-a="copy">Link kopieren</button></div>
+ <p style="margin-top:18px"><button class="link" data-a="about">Hinweise &amp; Haftungsausschluss</button></p>
+ <h3 class="sub">Aufs Handy holen</h3>
+ ${standalone?`<p class="muted">Die App ist auf diesem Gerät installiert.</p>`:installEv?`<p class="muted">Installiere die Karte als App auf deinem Startbildschirm.</p><div class="row"><button class="btn pri" data-a="install">App installieren</button></div>`:isIOS?`<p class="muted">Auf dem iPhone in Safari: unten auf das Teilen-Symbol tippen (Quadrat mit Pfeil), dann „Zum Home-Bildschirm“.</p>`:`<p class="muted">Auf Android in Chrome: oben rechts das Menü (drei Punkte) öffnen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>`}</div>`}
+async function shareAction(a){const url=appUrl();
+ if(a==='nshare'){try{await navigator.share({title:'Wo gibt’s – Regional im Donau-Ries',text:'Wo gibt’s? Hofläden, Automaten und Dorfläden im Donau-Ries auf einer Karte',url})}catch(e){}}
+ if(a==='copy'){try{await navigator.clipboard.writeText(url);toast('Link kopiert.')}catch(e){toast(url)}}
+ if(a==='install'&&installEv){installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;render()}}
+
+/* ---- Bedienung ---- */
+side.addEventListener('click',e=>{const it=e.target.closest('.item');if(it)return show(it.dataset.id,'list');const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='dback'){if(view.from==='list'){view={m:'list',near:view.near};render();side.scrollTop=0}else openSide(false)}else if(a==='list'){view={m:'list'};render()}else if(a==='add')isEdit()?startForm():startTip();else if(a==='tip')startTip();else if(a==='tipfix')startTip(places.find(p=>p.id===view.id));
+ else if(a==='edit')startForm(places.find(p=>p.id===view.id));else if(a==='del')askDelete();else if(a==='cancel')cancelForm();else if(a==='repick')startPick();
+ else if(a==='tips'){view={m:'tips'};loadTips().then(render)}else if(a.startsWith('tip'))tipAction(a,el.dataset.t);
+ else if(a==='about'){view={m:'about'};render();side.scrollTop=0}else if(a==='login'){view={m:'login'};render()}else if(a==='logout'){sb.auth.signOut().then(()=>{admin=false;user=null;tips=[];view={m:'list'};render();toast('Abgemeldet.')})}
+ else shareAction(a)});
+$('#addBtn').onclick=()=>isEdit()?startForm():startTip();
+$('#editBtn').onclick=()=>{editing=!editing;try{localStorage.setItem('rdr-edit',editing?'1':'0')}catch(e){}if(view.m==='form')cancelForm();else render()};
+$('#shareBtn').onclick=()=>{view={m:'share'};render();openSide(true);side.scrollTop=0};
+$('#listBtn').onclick=()=>{stopPick();view={m:'list'};render();openSide(true);side.scrollTop=0};
+$('#navMap').onclick=()=>{stopPick();openSide(false)};
+const setNavH=()=>document.documentElement.style.setProperty('--navh',$('#nav').offsetHeight+'px');setNavH();addEventListener('resize',setNavH);
+/* In meiner Nähe */
+let me=null,meMk=null;
+const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t,x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const fmtKm=d=>d<1?Math.round(d*1000/50)*50+' m':(d<10?d.toFixed(1).replace('.',','):Math.round(d))+' km';
+$('#nearBtn').onclick=()=>{if(!navigator.geolocation){toast('Dein Gerät gibt keinen Standort frei.');return}
+ toast('Suche deinen Standort …');navigator.geolocation.getCurrentPosition(pos=>{me={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  if(!meMk)meMk=L.circleMarker([me.lat,me.lng],{radius:8,color:'#fff',weight:3,fillColor:'#2a7de1',fillOpacity:1,interactive:false}).addTo(map);else meMk.setLatLng([me.lat,me.lng]);
+  stopPick();view={m:'list',near:true};render();openSide(true);side.scrollTop=0;$('#toast').style.display='none'},
+ err=>toast(err.code===1?'Bitte erlaube der App den Zugriff auf deinen Standort.':'Standort konnte nicht ermittelt werden.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+function navSet(){const open=side.classList.contains('open'),m=view.m;const id=!open?'navMap':m==='list'?(view.near?'nearBtn':'listBtn'):m==='share'?'shareBtn':(m==='tip'||m==='form')?'addBtn':m==='detail'?(view.from==='list'?(view.near?'nearBtn':'listBtn'):'navMap'):'listBtn';
+ document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.id===id))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picking){stopPick();openSide(true)}});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)}
+if(!mob())openSide(true);
+
+/* ---- Daten laden ---- */
+function setPlaces(list){places=(list||[]).filter(p=>p&&p.name&&typeof p.lat==='number');if(!['form','tip'].includes(view.m))render();else syncMarkers()}
+function cachePlaces(){try{localStorage.setItem('rdr-orte',JSON.stringify(places))}catch(e){}}
+async function loadPlaces(){
+ if(sb){const {data,error}=await sb.from('orte').select('*');if(!error){setPlaces(data);cachePlaces();return}}
+ try{const c=JSON.parse(localStorage.getItem('rdr-orte')||'null');if(c&&c.length){setPlaces(c);if(sb)toast('Offline: zeige zuletzt geladene Orte.');return}}catch(e){}
+ try{const r=await fetch('orte.json');setPlaces(await r.json())}catch(e){sc.innerHTML=`<div class="empty"><h3>Keine Verbindung</h3><p class="muted">Die Orte konnten nicht geladen werden.</p></div>`}}
+render();loadPlaces();
+if(sb){refreshAuth();sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){admin=false;user=null;render()}})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!['form','tip'].includes(view.m)){loadPlaces();if(admin)loadTips().then(render)}});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+</script>
+</body>
+</html>
